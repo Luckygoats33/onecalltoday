@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="canonical" href="https://onecalltoday.com/">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One Call Today · Nationwide home-pros directory</title>
+  <meta name="description" content="One Call Today: nationwide USA home-pros directory. Find or join local plumbers, HVAC, roofers, electricians, and more in every state. Browse by state hubs.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+    <link rel="icon" href="images/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="images/favicon.png">
+  <link rel="stylesheet" href="css/styles-v5.css?v=20261027q">
+</head>
+<body>
+  <button type="button" class="top-bar" data-help-open>Nationwide directory · Find or join home pros in every US state</button>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-logo" src="images/logo.png" width="200" height="44" alt="One Call Today">
+      </a>
+                        <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+        <span class="nav-toggle-bar" aria-hidden="true"></span>
+      </button>
+      <nav class="nav" id="site-nav" aria-label="Primary">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="listings.html">Listings</a>
+        <a href="websites.html">Website &amp; marketing</a>
+        <a href="for-pros.html">For Pros</a>
+        <a href="faq-oregon-coast.html">FAQ</a>
+        <a href="about.html">About</a>
+        <button type="button" class="btn-help" data-help-open>Help Me</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero has-video">
+      <div class="hero-media" aria-hidden="true">
+        <video autoplay muted loop playsinline poster="images/hero-poster.jpg">
+          <source src="images/hero-video.mp4" type="video/mp4">
+        </video>
+        <img class="hero-poster-fallback" src="images/hero-poster.jpg" alt="">
+      </div>
+      <div class="wrap hero-content">
+        <h1>Find a home pro anywhere in the USA</h1>
+        <p class="hero-sub">Plumbing, HVAC, roofing, electrical, and more in all 50 states. Call the pro direct. Browse by state, or join as a Featured contractor.</p>
+        <form class="hero-search" action="listings.html" method="get" role="search">
+          <label class="sr-only" for="q-trade">What do you need?</label>
+          <div class="hero-search-field">
+            <span class="hero-search-label" aria-hidden="true">What</span>
+            <select id="q-trade" name="trade">
+              <option value="all">All trades</option>
+              <option value="plumbing">Plumbing</option>
+              <option value="hvac">HVAC</option>
+              <option value="roofing">Roofing</option>
+              <option value="electrical">Electrical</option>
+              <option value="gutters">Gutters</option>
+              <option value="painting">Painting</option>
+              <option value="septic">Septic</option>
+              <option value="landscaping">Landscaping</option>
+              <option value="handyman">Handyman</option>
+              <option value="general">General / Construction</option>
+            </select>
+          </div>
+          <label class="sr-only" for="q-town">Where?</label>
+          <div class="hero-search-field hero-search-where">
+            <span class="hero-search-label" aria-hidden="true">Where</span>
+            <div class="where-input-row">
+              <input type="text" id="q-town" name="town" list="phase1-towns" placeholder="Town, city, or ZIP" autocomplete="postal-code" value="">
+              <button type="button" class="btn-geo" data-geo-locate data-geo-target="q-town" aria-label="Use my location" title="Use my location">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>
+                <span class="btn-geo-text">Use my location</span>
+              </button>
+            </div>
+            <datalist id="phase1-towns">
+              <option value="Newport"></option>
+              <option value="Lincoln City"></option>
+              <option value="Depoe Bay"></option>
+              <option value="Toledo"></option>
+              <option value="South Beach"></option>
+              <option value="Waldport"></option>
+              <option value="Yachats"></option>
+              <option value="Corvallis"></option>
+              <option value="Albany"></option>
+              <option value="Salem"></option>
+              <option value="Gleneden Beach"></option>
+              <option value="Seal Rock"></option>
+            </datalist>
+            <p class="geo-msg" data-geo-msg hidden></p>
+          </div>
+          <button type="submit" class="btn hero-search-btn">Find pros</button>
+        </form>
+        <div class="hero-ctas">
+          <a class="btn btn-primary" href="listings.html">Browse all listings</a>
+          <a class="btn btn-ghost" href="for-pros.html">Join the directory</a>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="trust-strip" aria-label="How it works">
+      <div class="wrap trust-strip-inner">
+        <div class="trust-step"><span class="trust-num">1</span><div><strong>Search</strong><p>Pick a trade and town</p></div></div>
+        <div class="trust-step"><span class="trust-num">2</span><div><strong>Compare</strong><p>Featured pros rise to the top</p></div></div>
+        <div class="trust-step"><span class="trust-num">3</span><div><strong>Call</strong><p>Phone the pro direct. We don’t middleman.</p></div></div>
+      </div>
+    </section>
+    <p class="trust-points wrap" style="text-align:center;margin:0.75rem auto 0;font-size:0.95rem">Call pros direct, no middleman · Free listings from public sources · Featured partners like <a href="listings.html#gettis-bros">Gettis Bros</a>, <a href="listings.html#tad-oliphant">Tad Oliphant Construction</a>, and <a href="listings.html#tru-north">Tru-North Construction</a></p>
+    <section>
+      <div class="wrap">
+        <article class="flagship">
+          <div class="flagship-visual">
+            <img src="images/flagship-coast-v2.jpg" alt="Construction site work: asphalt, excavation, and building for Oregon weather" width="600" height="800" loading="lazy" decoding="async">
+          </div>
+          <div class="flagship-body">
+            <span class="pill">Flagship partner</span>
+            <h2>Gettis Bros</h2>
+            <p>Fourth-generation coastal construction rooted in Lincoln County since the 1960s. Asphalt, excavation, hardscaping, fencing, sheds, and new construction built for salt air and winter storms. Serving Lincoln City, Newport, Depoe Bay, Toledo, Waldport, Yachats, and nearby coast towns.</p>
+            <div class="meta-row">
+              <span>General / Coastal construction</span>
+              <span>Lincoln County</span>
+              <span><a href="tel:+19713041012">(971) 304-1012</a></span>
+              <span><a href="https://gettisbros.com/" rel="noopener">gettisbros.com</a></span>
+            </div>
+            <div class="flagship-actions">
+              <a class="btn btn-gold btn-sm" href="tel:+19713041012">Call now</a>
+              <a class="btn btn-outline btn-sm" href="https://gettisbros.com/" rel="noopener">Visit website</a>
+              <a class="btn btn-solid btn-sm" href="listings.html#gettis-bros">See Featured+ listing</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="wrap">
+        <h2 class="section-title">Built for every US state</h2>
+        <p class="section-lead">One Call Today is a nationwide directory. Pros anywhere in the USA can join. Each state has its own hub (for example <a href="https://oregon.onecalltoday.com/">oregon.onecalltoday.com</a>). Live regional coverage today includes the Oregon Coast at <a href="https://oregoncoast.onecalltoday.com">oregoncoast.onecalltoday.com</a>, with more Free listings added from verified public Google reviews.</p>
+        <p style="margin:0.65rem 0 1rem"><a class="btn btn-outline" href="states/index.html">Browse all state hubs</a></p>
+        <div class="towns-strip">
+                    <ul class="towns" id="towns">
+            <li><a href="towns/newport.html">Newport</a></li>
+            <li><a href="towns/lincoln-city.html">Lincoln City</a></li>
+            <li><a href="towns/depoe-bay.html">Depoe Bay</a></li>
+            <li><a href="towns/toledo.html">Toledo</a></li>
+            <li><a href="towns/south-beach.html">South Beach</a></li>
+            <li><a href="towns/waldport.html">Waldport</a></li>
+            <li><a href="towns/yachats.html">Yachats</a></li>
+            <li class="is-stretch"><a href="towns/corvallis.html">Corvallis</a></li>
+            <li class="is-stretch"><a href="towns/albany.html">Albany</a></li>
+            <li class="is-stretch"><a href="towns/salem.html">Salem</a></li>
+            <li class="is-stretch"><a href="towns/gleneden-beach.html">Gleneden Beach</a></li>
+            <li class="is-stretch"><a href="towns/seal-rock.html">Seal Rock</a></li>
+          </ul>
+          <p class="town-note">Solid chips = core coast towns. Dashed = wider ~150 mi area and inland.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="wrap">
+        <h2 class="section-title">How Featured works</h2>
+        <p class="section-lead">Homeowners browse free. Pros who want to stand out can claim a Featured spot, limited by trade and town, anywhere we list.</p>
+        <div class="trade-strip" aria-label="Trades we cover">
+          <a class="trade-tile" href="listings.html#plumbing">
+            <img src="images/trade-plumbing-v2.jpg" alt="Plumbing work" width="400" height="300" loading="lazy" decoding="async">
+            <span>Plumbing</span>
+          </a>
+          <a class="trade-tile" href="listings.html#hvac">
+            <img src="images/trade-hvac-v2.jpg" alt="HVAC technician work" width="400" height="300" loading="lazy" decoding="async">
+            <span>HVAC</span>
+          </a>
+          <a class="trade-tile" href="listings.html#roofing">
+            <img src="images/trade-roofing-v2.jpg" alt="Residential roofing" width="400" height="300" loading="lazy" decoding="async">
+            <span>Roofing</span>
+          </a>
+          <a class="trade-tile" href="listings.html#electrical">
+            <img src="images/trade-electrical-v2.jpg" alt="Electrical infrastructure" width="400" height="300" loading="lazy" decoding="async">
+            <span>Electrical</span>
+          </a>
+          <a class="trade-tile" href="listings.html#general">
+            <img src="images/trade-general-v2.jpg" alt="General construction site" width="400" height="300" loading="lazy" decoding="async">
+            <span>General</span>
+          </a>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <span class="num">01</span>
+            <h3>Free listing</h3>
+            <p>Name, trade, town, and public phone or website. Marked Free until you upgrade.</p>
+          </article>
+          <article class="card">
+            <span class="num">02</span>
+            <h3>Featured ($29/mo)</h3>
+            <p>Top placement in your trade, logo/short blurb, website link, and “Featured” badge.</p>
+          </article>
+          <article class="card">
+            <span class="num">03</span>
+            <h3>Featured+ ($49/mo)</h3>
+            <p>Everything in Featured, plus category highlight on the homepage and town pages.</p>
+          </article>
+        </div>
+        <p style="margin-top:1.35rem"><a class="btn btn-outline" href="websites.html">Compare plans</a></p>
+      </div>
+    </section>
+
+    
+    <section class="section-tight">
+      <div class="wrap">
+        <div class="faq-teaser">
+          <h2 class="section-title" style="margin-bottom:0.35rem">State hubs + FAQ</h2>
+          <p class="section-lead" style="margin-bottom:0.85rem">Open any state hub for local Free listings and Featured spots. Oregon Coast FAQ covers our first live regional market.</p>
+          <a class="btn btn-outline" href="states/index.html">Browse by state</a>
+          <a class="btn btn-outline" href="faq-oregon-coast.html">Oregon Coast FAQ</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="wrap inner">
+        <div>
+          <h2>Contractors: claim your spot</h2>
+          <p>We add free listings from public sources. Featured is limited by category and town. Reply before a competitor does.</p>
+        </div>
+        <a class="btn btn-primary" href="for-pros.html">See what Featured includes</a>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2 class="section-title">Why One Call Today</h2>
+        <div class="grid-3">
+          <article class="card">
+            <h3>Nationwide join</h3>
+            <p>Any home-service business in the USA can join the directory. Get listed, upgrade to Featured, and put your phone in front of homeowners who are ready to call.</p>
+          </article>
+          <article class="card">
+            <h3>State by state</h3>
+            <p>Every state has a hub subdomain. Oregon and the Oregon Coast have live Free and Featured coverage today; other states are filling from verified Google reviews.</p>
+          </article>
+          <article class="card">
+            <h3>Kept current</h3>
+            <p>Listings and weekly stamps stay fresh. Stale directories lose trust. We treat freshness as the product.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+    <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img class="brand-logo" src="images/logo.png" width="180" height="40" alt="One Call Today">
+          <strong class="visually-hidden">One Call Today</strong>
+          <p>Your one call for home pros nationwide. Browse by state or join as a Featured pro.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="listings.html">Listings</a></li>
+            <li><a href="states/index.html">Browse by state</a></li>
+            <li><a href="websites.html">Website &amp; marketing</a></li>
+            <li><a href="for-pros.html">For Pros</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="faq-oregon-coast.html">Oregon Coast FAQ</a></li>
+            <li><a href="privacy.html">Privacy</a></li>
+            <li><a href="terms.html">Terms</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Hubs</h4>
+          <ul>
+            <li><a href="https://onecalltoday.com/">Nationwide</a></li>
+            <li><a href="https://oregoncoast.onecalltoday.com/">Oregon Coast</a></li>
+            <li><a href="https://oregon.onecalltoday.com/">Oregon</a></li>
+            <li>Updated weekly</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-directory">
+        <h4>Directory by state</h4>
+        <p class="footer-directory-lead">Every state has its own hub. Regions with live coverage are linked below.</p>
+        <ul class="footer-state-grid">
+            <li><a href="https://oregoncoast.onecalltoday.com/">Oregon Coast</a></li>
+            <li><a href="https://alabama.onecalltoday.com/">Alabama</a></li>
+            <li><a href="https://alaska.onecalltoday.com/">Alaska</a></li>
+            <li><a href="https://arizona.onecalltoday.com/">Arizona</a></li>
+            <li><a href="https://arkansas.onecalltoday.com/">Arkansas</a></li>
+            <li><a href="https://california.onecalltoday.com/">California</a></li>
+            <li><a href="https://colorado.onecalltoday.com/">Colorado</a></li>
+            <li><a href="https://connecticut.onecalltoday.com/">Connecticut</a></li>
+            <li><a href="https://delaware.onecalltoday.com/">Delaware</a></li>
+            <li><a href="https://florida.onecalltoday.com/">Florida</a></li>
+            <li><a href="https://georgia.onecalltoday.com/">Georgia</a></li>
+            <li><a href="https://hawaii.onecalltoday.com/">Hawaii</a></li>
+            <li><a href="https://idaho.onecalltoday.com/">Idaho</a></li>
+            <li><a href="https://illinois.onecalltoday.com/">Illinois</a></li>
+            <li><a href="https://indiana.onecalltoday.com/">Indiana</a></li>
+            <li><a href="https://iowa.onecalltoday.com/">Iowa</a></li>
+            <li><a href="https://kansas.onecalltoday.com/">Kansas</a></li>
+            <li><a href="https://kentucky.onecalltoday.com/">Kentucky</a></li>
+            <li><a href="https://louisiana.onecalltoday.com/">Louisiana</a></li>
+            <li><a href="https://maine.onecalltoday.com/">Maine</a></li>
+            <li><a href="https://maryland.onecalltoday.com/">Maryland</a></li>
+            <li><a href="https://massachusetts.onecalltoday.com/">Massachusetts</a></li>
+            <li><a href="https://michigan.onecalltoday.com/">Michigan</a></li>
+            <li><a href="https://minnesota.onecalltoday.com/">Minnesota</a></li>
+            <li><a href="https://mississippi.onecalltoday.com/">Mississippi</a></li>
+            <li><a href="https://missouri.onecalltoday.com/">Missouri</a></li>
+            <li><a href="https://montana.onecalltoday.com/">Montana</a></li>
+            <li><a href="https://nebraska.onecalltoday.com/">Nebraska</a></li>
+            <li><a href="https://nevada.onecalltoday.com/">Nevada</a></li>
+            <li><a href="https://new-hampshire.onecalltoday.com/">New Hampshire</a></li>
+            <li><a href="https://new-jersey.onecalltoday.com/">New Jersey</a></li>
+            <li><a href="https://new-mexico.onecalltoday.com/">New Mexico</a></li>
+            <li><a href="https://new-york.onecalltoday.com/">New York</a></li>
+            <li><a href="https://north-carolina.onecalltoday.com/">North Carolina</a></li>
+            <li><a href="https://north-dakota.onecalltoday.com/">North Dakota</a></li>
+            <li><a href="https://ohio.onecalltoday.com/">Ohio</a></li>
+            <li><a href="https://oklahoma.onecalltoday.com/">Oklahoma</a></li>
+            <li><a href="https://oregon.onecalltoday.com/">Oregon</a></li>
+            <li><a href="https://pennsylvania.onecalltoday.com/">Pennsylvania</a></li>
+            <li><a href="https://rhode-island.onecalltoday.com/">Rhode Island</a></li>
+            <li><a href="https://south-carolina.onecalltoday.com/">South Carolina</a></li>
+            <li><a href="https://south-dakota.onecalltoday.com/">South Dakota</a></li>
+            <li><a href="https://tennessee.onecalltoday.com/">Tennessee</a></li>
+            <li><a href="https://texas.onecalltoday.com/">Texas</a></li>
+            <li><a href="https://utah.onecalltoday.com/">Utah</a></li>
+            <li><a href="https://vermont.onecalltoday.com/">Vermont</a></li>
+            <li><a href="https://virginia.onecalltoday.com/">Virginia</a></li>
+            <li><a href="https://washington.onecalltoday.com/">Washington</a></li>
+            <li><a href="https://west-virginia.onecalltoday.com/">West Virginia</a></li>
+            <li><a href="https://wisconsin.onecalltoday.com/">Wisconsin</a></li>
+            <li><a href="https://wyoming.onecalltoday.com/">Wyoming</a></li>
+        </ul>
+      </div>
+      <div class="footer-bottom">Listing data from public sources; verify local licenses before hiring. Contact <a href="mailto:will@supportwellnessglobal.com">will@supportwellnessglobal.com</a>.</div>
+    </div>
+  </footer>
+  <script src="js/site.js?v=20261027q" defer></script>
+</body>
+</html>

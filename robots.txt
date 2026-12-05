@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://onecalltoday.com/sitemap.xml
