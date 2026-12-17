@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://onecalltoday.com/</loc></url>
-  <url><loc>https://onecalltoday.com/listings.html</loc></url>
-  <url><loc>https://onecalltoday.com/websites.html</loc></url>
-  <url><loc>https://onecalltoday.com/for-pros.html</loc></url>
-  <url><loc>https://onecalltoday.com/about.html</loc></url>
+  <url><loc>https://onecalltoday.com/listings</loc></url>
+  <url><loc>https://onecalltoday.com/websites</loc></url>
+  <url><loc>https://onecalltoday.com/for-pros</loc></url>
+  <url><loc>https://onecalltoday.com/about</loc></url>
   <url><loc>https://onecalltoday.com/states/</loc></url>
   <url><loc>https://oregoncoast.onecalltoday.com/</loc></url>
   <url><loc>https://alabama.onecalltoday.com/</loc></url>
@@ -57,20 +57,20 @@
   <url><loc>https://west-virginia.onecalltoday.com/</loc></url>
   <url><loc>https://wisconsin.onecalltoday.com/</loc></url>
   <url><loc>https://wyoming.onecalltoday.com/</loc></url>
-  <url><loc>https://onecalltoday.com/towns/newport.html</loc></url>
-  <url><loc>https://onecalltoday.com/towns/lincoln-city.html</loc></url>
-  <url><loc>https://onecalltoday.com/towns/depoe-bay.html</loc></url>
-  <url><loc>https://onecalltoday.com/towns/toledo.html</loc></url>
-  <url><loc>https://onecalltoday.com/towns/south-beach.html</loc></url>
-  <url><loc>https://onecalltoday.com/towns/waldport.html</loc></url>
-  <url><loc>https://onecalltoday.com/towns/yachats.html</loc></url>
-  <url><loc>https://onecalltoday.com/towns/corvallis.html</loc></url>
-  <url><loc>https://onecalltoday.com/towns/albany.html</loc></url>
-  <url><loc>https://onecalltoday.com/towns/salem.html</loc></url>
-  <url><loc>https://onecalltoday.com/towns/gleneden-beach.html</loc></url>
-  <url><loc>https://onecalltoday.com/towns/seal-rock.html</loc></url>
-  <url><loc>https://onecalltoday.com/faq-oregon-coast.html</loc></url>
-  <url><loc>https://onecalltoday.com/privacy.html</loc></url>
-  <url><loc>https://onecalltoday.com/terms.html</loc></url>
-  <url><loc>https://onecalltoday.com/contact.html</loc></url>
+  <url><loc>https://onecalltoday.com/towns/newport</loc></url>
+  <url><loc>https://onecalltoday.com/towns/lincoln-city</loc></url>
+  <url><loc>https://onecalltoday.com/towns/depoe-bay</loc></url>
+  <url><loc>https://onecalltoday.com/towns/toledo</loc></url>
+  <url><loc>https://onecalltoday.com/towns/south-beach</loc></url>
+  <url><loc>https://onecalltoday.com/towns/waldport</loc></url>
+  <url><loc>https://onecalltoday.com/towns/yachats</loc></url>
+  <url><loc>https://onecalltoday.com/towns/corvallis</loc></url>
+  <url><loc>https://onecalltoday.com/towns/albany</loc></url>
+  <url><loc>https://onecalltoday.com/towns/salem</loc></url>
+  <url><loc>https://onecalltoday.com/towns/gleneden-beach</loc></url>
+  <url><loc>https://onecalltoday.com/towns/seal-rock</loc></url>
+  <url><loc>https://onecalltoday.com/faq-oregon-coast</loc></url>
+  <url><loc>https://onecalltoday.com/privacy</loc></url>
+  <url><loc>https://onecalltoday.com/terms</loc></url>
+  <url><loc>https://onecalltoday.com/contact</loc></url>
 </urlset>

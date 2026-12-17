@@ -136,7 +136,7 @@
     }
     if (!document.getElementById('help-modal')) {
       var wrap = document.createElement('div');
-      wrap.innerHTML = HELP_HTML.replace('LISTINGS_HREF', prefix + 'listings.html');
+      wrap.innerHTML = HELP_HTML.replace('LISTINGS_HREF', prefix + 'listings');
       document.body.appendChild(wrap.firstChild);
     }
     if (!document.getElementById('ask-modal')) {
