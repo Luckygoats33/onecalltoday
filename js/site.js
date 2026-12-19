@@ -858,6 +858,45 @@
     document.body.classList.add('has-mobile-sticky');
   }
 
+
+  function slugifyPro(s) {
+    return String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 72);
+  }
+
+  function sendProEvent(eventType, info) {
+    try {
+      var slug = (info && info.pro_slug) ? String(info.pro_slug).toLowerCase() : slugifyPro(info && info.pro_name);
+      if (!slug || slug.length < 2) return;
+      var payload = JSON.stringify({
+        event_type: eventType,
+        pro_slug: slug,
+        pro_name: (info && info.pro_name) || slug,
+        trade: (info && info.trade) || '',
+        town: (info && info.town) || '',
+        page_path: (location.pathname || '/')
+      });
+      var endpoint = 'https://onecalltoday-api.calluncgta-ask.workers.dev/api/event';
+      if (navigator.sendBeacon) {
+        var sent = navigator.sendBeacon(endpoint, new Blob([payload], { type: 'text/plain;charset=UTF-8' }));
+        if (sent) return;
+      }
+      fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: payload, keepalive: true, mode: 'cors' }).catch(function () {});
+    } catch (err) {}
+  }
+
+  function trackProfileView() {
+    var body = document.body;
+    if (!body) return;
+    var slug = body.getAttribute('data-pro-profile');
+    if (!slug) return;
+    sendProEvent('profile_view', {
+      pro_slug: slug,
+      pro_name: body.getAttribute('data-pro-name') || slug,
+      trade: body.getAttribute('data-pro-trade') || '',
+      town: body.getAttribute('data-pro-town') || ''
+    });
+  }
+
   function wireConversionEvents() {
     document.addEventListener('click', function (e) {
       var quoteBtn = e.target.closest('[data-quote-open]');
@@ -867,7 +906,9 @@
         var biz = quoteBtn.getAttribute('data-quote-business') || '';
         var tr = quoteBtn.getAttribute('data-quote-trade') || '';
         var tw = quoteBtn.getAttribute('data-quote-town') || '';
+        var qSlug = quoteBtn.getAttribute('data-pro-slug') || (quoteBtn.closest('article.listing') ? quoteBtn.closest('article.listing').id : '') || slugifyPro(biz);
         trackEvent('listing_quote_click', { business: biz, trade: tr, town: tw });
+        sendProEvent('quote_click', { pro_slug: qSlug, pro_name: biz, trade: tr, town: tw });
         openHelpModal({ trade: tr, town: tw, business: biz });
         return;
       }
@@ -877,7 +918,12 @@
         var bizName = art ? (art.getAttribute('data-name') || (art.querySelector('h3') ? art.querySelector('h3').textContent.trim() : '')) : (document.getElementById('contact-modal-title') ? document.getElementById('contact-modal-title').textContent.trim() : '');
         var trName = art ? (art.getAttribute('data-trade') || '') : '';
         var twName = art ? (art.getAttribute('data-town') || '') : '';
-        trackEvent('listing_call_click', { business: bizName, trade: trName, town: twName, phone: telLink.getAttribute('href') });
+        var cSlug = telLink.getAttribute('data-pro-slug') || (art ? art.id : '') || (document.body ? document.body.getAttribute('data-pro-profile') : '') || slugifyPro(bizName);
+        var cName = bizName || (document.body ? document.body.getAttribute('data-pro-name') : '') || cSlug;
+        var cTrade = trName || (document.body ? document.body.getAttribute('data-pro-trade') : '') || '';
+        var cTown = twName || (document.body ? document.body.getAttribute('data-pro-town') : '') || '';
+        trackEvent('listing_call_click', { business: cName, trade: cTrade, town: cTown, phone: telLink.getAttribute('href') });
+        sendProEvent('call_click', { pro_slug: cSlug, pro_name: cName, trade: cTrade, town: cTown });
       }
     });
 
@@ -904,6 +950,7 @@
     wireInlineContact();
     wireListingContact();
     wireConversionEvents();
+    trackProfileView();
     wireGeolocate();
   }
 
