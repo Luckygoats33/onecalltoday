@@ -1,9 +1,12 @@
-/*! One Call Today — shared site JS (Help Me, GPS, Ask First, listing contact) */
+/*! One Call Today — shared site JS (Help Me, Pro Inquiry, Contact, GPS, listing contact) */
 (function () {
   'use strict';
 
+  var API_URL = 'https://onecalltoday-api.calluncgta-ask.workers.dev/api/contact';
+  var TURNSTILE_SITEKEY = '0x4AAAAAAG28jBXMBER9mN78';
   var NOMINATIM_UA = 'OneCallToday/1.0 (will@supportwellnessglobal.com)';
   var ASK_EMAIL = 'will@supportwellnessglobal.com';
+  var EMAIL_RE = /^[^\s@<>()"',;:]+@[^\s@<>()"',;:]+\.[a-z]{2,}$/i;
 
   var PHASE1_TOWNS = [
     { slug: 'newport', label: 'Newport', lat: 44.6368, lon: -124.0535 },
@@ -33,9 +36,10 @@
         '<button type="button" class="modal-close" data-modal-close aria-label="Close">&times;</button>' +
         '<div class="modal-body" data-help-form-wrap>' +
           '<h2 id="help-modal-title">Help me find a pro</h2>' +
-          '<p class="modal-lead">Tell us what you need. We&rsquo;ll follow up and point you to the right local professionals.</p>' +
-          '<form id="help-form" class="help-form" novalidate>' +
-            '<label>Trade<select name="trade" required>' +
+          '<p class="modal-lead">Tell us what you need and we&rsquo;ll follow up to help connect you with local professionals.</p>' +
+          '<form id="help-form" class="help-form">' +
+            '<input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+            '<label>Trade<select name="trade" id="help-trade" required>' +
               '<option value="">Select a trade</option>' +
               '<option value="plumbing">Plumbing</option>' +
               '<option value="hvac">HVAC</option>' +
@@ -59,14 +63,17 @@
               '<span class="geo-msg" data-geo-msg hidden></span>' +
             '</label>' +
             '<label>Your name<input type="text" name="name" required autocomplete="name"></label>' +
-            '<label>Phone<input type="tel" name="phone" required autocomplete="tel" placeholder="(555) 555-5555"></label>' +
+            '<label>Phone <span class="opt">(or email below)</span><input type="tel" name="phone" autocomplete="tel" placeholder="(555) 555-5555"></label>' +
+            '<label>Email <span class="opt">(optional if phone provided)</span><input type="email" name="email" autocomplete="email" placeholder="you@example.com"></label>' +
             '<label>Notes <span class="opt">(optional)</span><textarea name="notes" rows="3" placeholder="What needs fixing?"></textarea></label>' +
+            '<div class="cf-turnstile-slot" data-turnstile-slot="help"></div>' +
+            '<p class="form-error" data-form-error role="alert" hidden></p>' +
             '<button type="submit" class="btn btn-solid">Submit request</button>' +
           '</form>' +
         '</div>' +
         '<div class="modal-body" data-help-thanks hidden>' +
-          '<h2>Thanks. We got it.</h2>' +
-          '<p class="modal-lead">We&rsquo;ll follow up and help you connect with a pro. You can also browse <a href="LISTINGS_HREF">listings</a> and call featured partners direct.</p>' +
+          '<h2>Request received</h2>' +
+          '<p class="modal-lead">Thanks &mdash; we received your request and will follow up shortly. You can also browse <a href="LISTINGS_HREF">listings</a> and call featured partners direct.</p>' +
           '<button type="button" class="btn btn-solid" data-modal-close>Close</button>' +
         '</div>' +
       '</div>' +
@@ -77,28 +84,35 @@
       '<div class="modal-dialog" role="document">' +
         '<button type="button" class="modal-close" data-modal-close aria-label="Close">&times;</button>' +
         '<div class="modal-body" data-ask-form-wrap>' +
-          '<h2 id="ask-modal-title">Ask about a package</h2>' +
-          '<p class="modal-lead">Send a quick question. We&rsquo;ll open your email app with the details filled in.</p>' +
-          '<form id="ask-form" class="help-form" novalidate>' +
+          '<h2 id="ask-modal-title">Get started with One Call Today</h2>' +
+          '<p class="modal-lead">Send your details and we&rsquo;ll follow up shortly.</p>' +
+          '<form id="ask-form" class="help-form">' +
+            '<input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+            '<input type="hidden" name="state" id="ask-state" value="">' +
+            '<input type="hidden" name="listing" id="ask-listing" value="">' +
             '<label>Your name<input type="text" name="name" required autocomplete="name"></label>' +
-            '<label>Business name<input type="text" name="business" required autocomplete="organization"></label>' +
-            '<label>Email<input type="email" name="email" required autocomplete="email"></label>' +
-            '<label>Phone<input type="tel" name="phone" autocomplete="tel" placeholder="(555) 555-5555"></label>' +
-            '<label>Package<select name="package" id="ask-package" required>' +
-              '<option value="Featured">Featured ($29/mo)</option>' +
-              '<option value="Featured+">Featured+ ($49/mo)</option>' +
-              '<option value="Growth">Growth website</option>' +
-              '<option value="Full SEO">Full SEO website</option>' +
-              '<option value="Starter">Starter website</option>' +
-              '<option value="Not sure">Not sure yet</option>' +
+            '<label>Business name<input type="text" name="business" autocomplete="organization" placeholder="Your company name"></label>' +
+            '<label>Email<input type="email" name="email" autocomplete="email" placeholder="you@business.com"></label>' +
+            '<label>Phone <span class="opt">(optional if email provided)</span><input type="tel" name="phone" autocomplete="tel" placeholder="(555) 555-5555"></label>' +
+            '<label>Package or inquiry<select name="package" id="ask-package" required>' +
+              '<option value="Featured ($29/mo)">Featured ($29/mo)</option>' +
+              '<option value="Featured+ ($49/mo)">Featured+ ($49/mo)</option>' +
+              '<option value="Free directory listing claim">Free directory listing claim</option>' +
+              '<option value="Starter website">Starter website ($997 / $1,497)</option>' +
+              '<option value="Growth website">Growth website ($2,997)</option>' +
+              '<option value="Full SEO website">Full SEO website ($4,997)</option>' +
+              '<option value="General inquiry">General inquiry / Not sure yet</option>' +
             '</select></label>' +
-            '<label>Your question<textarea name="message" rows="4" required placeholder="What would you like to know?"></textarea></label>' +
-            '<button type="submit" class="btn btn-solid">Open email</button>' +
+            '<label>Details <span class="opt">(trade, towns, or questions)</span><textarea name="message" rows="3" placeholder="Tell us your trade, service area, or questions"></textarea></label>' +
+            '<div class="cf-turnstile-slot" data-turnstile-slot="ask"></div>' +
+            '<p class="form-error" data-form-error role="alert" hidden></p>' +
+            '<button type="submit" class="btn btn-solid">Send inquiry</button>' +
+            '<p class="form-fallback-note">Prefer email? <a href="mailto:' + ASK_EMAIL + '">' + ASK_EMAIL + '</a></p>' +
           '</form>' +
         '</div>' +
         '<div class="modal-body" data-ask-thanks hidden>' +
-          '<h2>Thanks. Your email draft is ready.</h2>' +
-          '<p class="modal-lead">If your email app did not open, write us at <a href="mailto:will@supportwellnessglobal.com">will@supportwellnessglobal.com</a>.</p>' +
+          '<h2>Inquiry received</h2>' +
+          '<p class="modal-lead">Thanks &mdash; we received your inquiry and will follow up shortly.</p>' +
           '<button type="button" class="btn btn-solid" data-modal-close>Close</button>' +
         '</div>' +
       '</div>' +
@@ -120,11 +134,87 @@
       '</div>' +
     '</div>';
 
+  // Turnstile loader & per-slot widget manager
+  var tsLoading = false;
+  var tsCallbacks = [];
+  var tsWidgets = {};
+  var tsTokens = {};
+
+  function loadTurnstile(cb) {
+    if (window.turnstile && typeof window.turnstile.render === 'function') {
+      cb();
+      return;
+    }
+    tsCallbacks.push(cb);
+    if (tsLoading) return;
+    tsLoading = true;
+    var s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    s.async = true;
+    s.defer = true;
+    s.onload = function () {
+      var cbs = tsCallbacks.slice();
+      tsCallbacks = [];
+      cbs.forEach(function (fn) { try { fn(); } catch (e) {} });
+    };
+    document.head.appendChild(s);
+  }
+
+  function mountTurnstile(slotEl, key) {
+    if (!slotEl) return;
+    loadTurnstile(function () {
+      if (!window.turnstile || typeof window.turnstile.render !== 'function') return;
+      if (tsWidgets[key] != null) {
+        try {
+          tsTokens[key] = '';
+          window.turnstile.reset(tsWidgets[key]);
+        } catch (e) {}
+        return;
+      }
+      slotEl.innerHTML = '';
+      tsTokens[key] = '';
+      try {
+        tsWidgets[key] = window.turnstile.render(slotEl, {
+          sitekey: TURNSTILE_SITEKEY,
+          theme: 'light',
+          callback: function (token) { tsTokens[key] = token || ''; },
+          'expired-callback': function () { tsTokens[key] = ''; },
+          'error-callback': function () { tsTokens[key] = ''; }
+        });
+      } catch (e) {}
+    });
+  }
+
+  function resetTurnstile(key) {
+    tsTokens[key] = '';
+    if (tsWidgets[key] != null && window.turnstile && typeof window.turnstile.reset === 'function') {
+      try { window.turnstile.reset(tsWidgets[key]); } catch (e) {}
+    }
+  }
+
+  function getAttribution() {
+    var out = {};
+    try {
+      var sp = new URLSearchParams(location.search);
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'fbclid'].forEach(function (k) {
+        var v = sp.get(k);
+        if (v) out[k] = v;
+      });
+    } catch (e) {}
+    return out;
+  }
+
   function depthPrefix() {
     var path = location.pathname || '';
     if (/\/states\/[^/]+\//.test(path) || /\/states\/[^/]+\.html$/.test(path)) return '../../';
     if (/\/states\//.test(path) || /\/towns\//.test(path)) return '../';
     return '';
+  }
+
+  function detectPageState() {
+    var m = (location.pathname || '').match(/\/states\/([a-z0-9-]+)\/?/);
+    if (!m) return '';
+    return m[1].replace(/-/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
   }
 
   function ensureModals() {
@@ -156,7 +246,7 @@
     el.hidden = false;
     el.classList.add('is-open');
     document.documentElement.classList.add('modal-open');
-    var focusable = el.querySelector('button, [href], input, select, textarea');
+    var focusable = el.querySelector('input:not([type="hidden"]):not(.hp-field), select, textarea, button');
     if (focusable) try { focusable.focus(); } catch (e) {}
   }
 
@@ -171,6 +261,33 @@
 
   function closeAll() {
     document.querySelectorAll('.modal-overlay').forEach(closeModal);
+  }
+
+  function setFormError(form, msg) {
+    var box = form && form.querySelector('[data-form-error]');
+    if (!box) return;
+    if (!msg) {
+      box.hidden = true;
+      box.textContent = '';
+    } else {
+      box.hidden = false;
+      box.textContent = msg;
+    }
+  }
+
+  function postLead(payload) {
+    return fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok || !data || !data.ok) {
+          throw new Error((data && data.error) || 'Could not send your request right now. Please try again.');
+        }
+        return data;
+      });
+    });
   }
 
   function haversineKm(lat1, lon1, lat2, lon2) {
@@ -197,9 +314,7 @@
   function setGeoMsg(btn, text, isError) {
     var root = btn.closest('.hero-search-field, .geo-field-label, label, .where-wrap') || btn.parentElement;
     var msg = root && root.querySelector('[data-geo-msg]');
-    if (!msg) {
-      msg = document.querySelector('[data-geo-msg]');
-    }
+    if (!msg) msg = document.querySelector('[data-geo-msg]');
     if (!msg) return;
     if (!text) {
       msg.hidden = true;
@@ -248,8 +363,7 @@
       var a = data.address || {};
       var city = a.city || a.town || a.village || a.hamlet || a.municipality || a.county || '';
       var state = a.state || a.region || '';
-      var label = city && state ? (city + ', ' + state) : (city || state || data.display_name || '');
-      return label;
+      return city && state ? (city + ', ' + state) : (city || state || data.display_name || '');
     });
   }
 
@@ -288,37 +402,55 @@
           });
       },
       function () {
-        setGeoMsg(btn, 'Location blocked — type a town or ZIP', true);
         btn.disabled = false;
         btn.classList.remove('is-loading');
+        setGeoMsg(btn, 'Location blocked — type a town or ZIP', true);
       },
-      { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 }
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
     );
   }
 
-  function bindGeo() {
+  var helpLoadedAt = Date.now();
+  function openHelpModal(opts) {
+    var modal = document.getElementById('help-modal');
+    if (!modal) return;
+    var formWrap = modal.querySelector('[data-help-form-wrap]');
+    var thanks = modal.querySelector('[data-help-thanks]');
+    var form = document.getElementById('help-form');
+    if (formWrap) formWrap.hidden = false;
+    if (thanks) thanks.hidden = true;
+    if (form) {
+      setFormError(form, '');
+      if (opts && opts.trade && opts.trade !== 'all') {
+        var tradeSel = form.querySelector('select[name="trade"]');
+        if (tradeSel) {
+          for (var i = 0; i < tradeSel.options.length; i++) {
+            if (tradeSel.options[i].value === opts.trade) {
+              tradeSel.selectedIndex = i;
+              break;
+            }
+          }
+        }
+      }
+      if (opts && opts.town && opts.town !== 'all') {
+        var townIn = form.querySelector('input[name="town"]');
+        if (townIn) townIn.value = opts.town;
+      }
+    }
+    helpLoadedAt = Date.now();
+    mountTurnstile(modal.querySelector('[data-turnstile-slot="help"]'), 'help');
+    openModal(modal);
+  }
+  window.openHelpMe = openHelpModal;
+
+  function wireHelp() {
     document.addEventListener('click', function (e) {
-      var btn = e.target.closest('[data-geo-locate]');
+      var btn = e.target.closest('[data-help-open]');
       if (!btn) return;
       e.preventDefault();
-      runGeolocate(btn);
-    });
-  }
-
-  function bindHelp() {
-    document.querySelectorAll('.btn-help, [data-help-open]').forEach(function (btn) {
-      btn.addEventListener('click', function (e) {
-        e.preventDefault();
-        var modal = document.getElementById('help-modal');
-        var formWrap = modal && modal.querySelector('[data-help-form-wrap]');
-        var thanks = modal && modal.querySelector('[data-help-thanks]');
-        if (formWrap) formWrap.hidden = false;
-        if (thanks) thanks.hidden = true;
-        var form = document.getElementById('help-form');
-        if (form) form.reset();
-        var msg = modal && modal.querySelector('[data-geo-msg]');
-        if (msg) { msg.hidden = true; msg.textContent = ''; }
-        openModal(modal);
+      openHelpModal({
+        trade: btn.getAttribute('data-help-trade') || '',
+        town: btn.getAttribute('data-help-town') || ''
       });
     });
 
@@ -326,64 +458,235 @@
     if (form) {
       form.addEventListener('submit', function (e) {
         e.preventDefault();
-        var modal = document.getElementById('help-modal');
-        var formWrap = modal.querySelector('[data-help-form-wrap]');
-        var thanks = modal.querySelector('[data-help-thanks]');
-        if (formWrap) formWrap.hidden = true;
-        if (thanks) thanks.hidden = false;
+        setFormError(form, '');
+        var fd = new FormData(form);
+        var trade = (fd.get('trade') || '').toString().trim();
+        var town = (fd.get('town') || '').toString().trim();
+        var name = (fd.get('name') || '').toString().trim();
+        var phone = (fd.get('phone') || '').toString().trim();
+        var email = (fd.get('email') || '').toString().trim();
+        var notes = (fd.get('notes') || '').toString().trim();
+        var website = (fd.get('website') || '').toString();
+
+        if (!trade) { setFormError(form, 'Please select a trade.'); return; }
+        if (!town) { setFormError(form, 'Please enter your town or ZIP code.'); return; }
+        if (!name) { setFormError(form, 'Please enter your name.'); return; }
+        if (!phone && !email) { setFormError(form, 'Please enter a phone number or email address.'); return; }
+        if (email && !EMAIL_RE.test(email)) { setFormError(form, 'Please enter a valid email address.'); return; }
+        if (phone && phone.replace(/\D/g, '').length < 7) { setFormError(form, 'Please enter a valid phone number.'); return; }
+
+        var submitBtn = form.querySelector('button[type="submit"]');
+        var origLabel = submitBtn ? submitBtn.textContent : 'Submit request';
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending...'; }
+
+        postLead({
+          form_type: 'help-me',
+          form_name: 'Help Me',
+          trade: trade,
+          town: town,
+          name: name,
+          phone: phone,
+          email: email,
+          notes: notes,
+          message: notes,
+          website: website,
+          _loaded_at: helpLoadedAt,
+          cf_turnstile_token: tsTokens.help || '',
+          source: location.pathname,
+          page_url: location.href,
+          referrer: document.referrer || '',
+          attribution: getAttribution()
+        }).then(function () {
+          var modal = document.getElementById('help-modal');
+          var formWrap = modal.querySelector('[data-help-form-wrap]');
+          var thanks = modal.querySelector('[data-help-thanks]');
+          form.reset();
+          resetTurnstile('help');
+          if (formWrap) formWrap.hidden = true;
+          if (thanks) thanks.hidden = false;
+        }).catch(function (err) {
+          setFormError(form, (err && err.message) || 'Could not send your request. Please try again.');
+          resetTurnstile('help');
+        }).finally(function () {
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origLabel; }
+        });
       });
     }
   }
 
-  function bindAsk() {
-    document.querySelectorAll('[data-ask-open]').forEach(function (btn) {
-      btn.addEventListener('click', function (e) {
-        e.preventDefault();
-        var modal = document.getElementById('ask-modal');
-        var formWrap = modal && modal.querySelector('[data-ask-form-wrap]');
-        var thanks = modal && modal.querySelector('[data-ask-thanks]');
-        if (formWrap) formWrap.hidden = false;
-        if (thanks) thanks.hidden = true;
-        var form = document.getElementById('ask-form');
-        if (form) form.reset();
-        var pkg = btn.getAttribute('data-ask-package') || 'Growth';
-        var sel = document.getElementById('ask-package');
-        if (sel) {
-          for (var i = 0; i < sel.options.length; i++) {
-            if (sel.options[i].value === pkg) { sel.selectedIndex = i; break; }
-          }
-        }
-        var title = document.getElementById('ask-modal-title');
-        if (title) title.textContent = 'Ask about ' + pkg;
-        openModal(modal);
-      });
+  function matchPackageOption(sel, rawPkg) {
+    if (!sel || !rawPkg) return;
+    var target = rawPkg.toLowerCase();
+    for (var i = 0; i < sel.options.length; i++) {
+      var val = sel.options[i].value.toLowerCase();
+      if (val === target || val.indexOf(target) === 0 || target.indexOf(val) === 0) {
+        sel.selectedIndex = i;
+        return;
+      }
+    }
+    // Add custom option if not found
+    var opt = document.createElement('option');
+    opt.value = rawPkg;
+    opt.textContent = rawPkg;
+    sel.appendChild(opt);
+    sel.value = rawPkg;
+  }
+
+  var askLoadedAt = Date.now();
+  function wireAsk() {
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-ask-open]');
+      if (!btn) return;
+      e.preventDefault();
+      var pkg = btn.getAttribute('data-ask-package') || 'Featured ($29/mo)';
+      var st = btn.getAttribute('data-ask-state') || detectPageState();
+      var listing = btn.getAttribute('data-ask-listing') || '';
+      var modal = document.getElementById('ask-modal');
+      if (!modal) return;
+      var formWrap = modal.querySelector('[data-ask-form-wrap]');
+      var thanks = modal.querySelector('[data-ask-thanks]');
+      var form = document.getElementById('ask-form');
+      if (formWrap) formWrap.hidden = false;
+      if (thanks) thanks.hidden = true;
+      if (form) setFormError(form, '');
+      var sel = document.getElementById('ask-package');
+      matchPackageOption(sel, pkg);
+      var stIn = document.getElementById('ask-state');
+      if (stIn) stIn.value = st;
+      var liIn = document.getElementById('ask-listing');
+      if (liIn) liIn.value = listing;
+      var title = document.getElementById('ask-modal-title');
+      if (title) {
+        title.textContent = st && pkg.toLowerCase().indexOf('featured') === 0
+          ? 'Get Featured in ' + st
+          : 'Inquire about ' + pkg;
+      }
+      askLoadedAt = Date.now();
+      mountTurnstile(modal.querySelector('[data-turnstile-slot="ask"]'), 'ask');
+      openModal(modal);
     });
 
     var form = document.getElementById('ask-form');
     if (form) {
       form.addEventListener('submit', function (e) {
         e.preventDefault();
+        setFormError(form, '');
         var fd = new FormData(form);
-        var pkg = (fd.get('package') || 'package').toString();
-        var subject = 'One Call Today — question about ' + pkg;
-        var body =
-          'Name: ' + (fd.get('name') || '') + '\n' +
-          'Business: ' + (fd.get('business') || '') + '\n' +
-          'Email: ' + (fd.get('email') || '') + '\n' +
-          'Phone: ' + (fd.get('phone') || '') + '\n' +
-          'Package: ' + pkg + '\n\n' +
-          'Question:\n' + (fd.get('message') || '');
-        var mailto = 'mailto:' + ASK_EMAIL +
-          '?subject=' + encodeURIComponent(subject) +
-          '&body=' + encodeURIComponent(body);
-        window.location.href = mailto;
-        var modal = document.getElementById('ask-modal');
-        var formWrap = modal.querySelector('[data-ask-form-wrap]');
-        var thanks = modal.querySelector('[data-ask-thanks]');
-        if (formWrap) formWrap.hidden = true;
-        if (thanks) thanks.hidden = false;
+        var name = (fd.get('name') || '').toString().trim();
+        var business = (fd.get('business') || '').toString().trim();
+        var email = (fd.get('email') || '').toString().trim();
+        var phone = (fd.get('phone') || '').toString().trim();
+        var pkg = (fd.get('package') || 'General inquiry').toString().trim();
+        var state = (fd.get('state') || '').toString().trim();
+        var listing = (fd.get('listing') || '').toString().trim();
+        var message = (fd.get('message') || '').toString().trim();
+        var website = (fd.get('website') || '').toString();
+
+        if (!name) { setFormError(form, 'Please enter your name.'); return; }
+        if (!email && !phone) { setFormError(form, 'Please enter an email address or phone number.'); return; }
+        if (email && !EMAIL_RE.test(email)) { setFormError(form, 'Please enter a valid email address.'); return; }
+        if (phone && phone.replace(/\D/g, '').length < 7) { setFormError(form, 'Please enter a valid phone number.'); return; }
+
+        var submitBtn = form.querySelector('button[type="submit"]');
+        var origLabel = submitBtn ? submitBtn.textContent : 'Send inquiry';
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending...'; }
+
+        postLead({
+          form_type: 'pro-inquiry',
+          form_name: 'Pro Inquiry: ' + pkg,
+          name: name,
+          business: business,
+          email: email,
+          phone: phone,
+          package: pkg,
+          plan: pkg,
+          state: state,
+          listing: listing,
+          message: message,
+          website: website,
+          _loaded_at: askLoadedAt,
+          cf_turnstile_token: tsTokens.ask || '',
+          source: location.pathname,
+          page_url: location.href,
+          referrer: document.referrer || '',
+          attribution: getAttribution()
+        }).then(function () {
+          var modal = document.getElementById('ask-modal');
+          var formWrap = modal.querySelector('[data-ask-form-wrap]');
+          var thanks = modal.querySelector('[data-ask-thanks]');
+          form.reset();
+          resetTurnstile('ask');
+          if (formWrap) formWrap.hidden = true;
+          if (thanks) thanks.hidden = false;
+        }).catch(function (err) {
+          setFormError(form, (err && err.message) || 'Could not send your inquiry. Please try again.');
+          resetTurnstile('ask');
+        }).finally(function () {
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origLabel; }
+        });
       });
     }
+  }
+
+  function wireInlineContact() {
+    var form = document.getElementById('contact-page-form');
+    if (!form) return;
+    var loadedAt = Date.now();
+    mountTurnstile(form.querySelector('[data-turnstile-slot="contact"]'), 'contact');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      setFormError(form, '');
+      var fd = new FormData(form);
+      var topic = (fd.get('package') || 'General inquiry').toString().trim();
+      var name = (fd.get('name') || '').toString().trim();
+      var business = (fd.get('business') || '').toString().trim();
+      var email = (fd.get('email') || '').toString().trim();
+      var phone = (fd.get('phone') || '').toString().trim();
+      var message = (fd.get('message') || '').toString().trim();
+      var website = (fd.get('website') || '').toString();
+
+      if (!name) { setFormError(form, 'Please enter your name.'); return; }
+      if (!email && !phone) { setFormError(form, 'Please enter an email address or phone number.'); return; }
+      if (email && !EMAIL_RE.test(email)) { setFormError(form, 'Please enter a valid email address.'); return; }
+      if (phone && phone.replace(/\D/g, '').length < 7) { setFormError(form, 'Please enter a valid phone number.'); return; }
+      if (!message) { setFormError(form, 'Please enter a short message.'); return; }
+
+      var submitBtn = form.querySelector('button[type="submit"]');
+      var origLabel = submitBtn ? submitBtn.textContent : 'Send message';
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending...'; }
+
+      postLead({
+        form_type: 'pro-inquiry',
+        form_name: 'Contact: ' + topic,
+        name: name,
+        business: business,
+        email: email,
+        phone: phone,
+        package: topic,
+        plan: topic,
+        message: message,
+        website: website,
+        _loaded_at: loadedAt,
+        cf_turnstile_token: tsTokens.contact || '',
+        source: location.pathname,
+        page_url: location.href,
+        referrer: document.referrer || '',
+        attribution: getAttribution()
+      }).then(function () {
+        form.reset();
+        resetTurnstile('contact');
+        var wrap = document.querySelector('[data-contact-form-wrap]');
+        var thanks = document.querySelector('[data-contact-thanks]');
+        if (wrap) wrap.hidden = true;
+        if (thanks) thanks.hidden = false;
+      }).catch(function (err) {
+        setFormError(form, (err && err.message) || 'Could not send your message. Please try again.');
+        resetTurnstile('contact');
+      }).finally(function () {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origLabel; }
+      });
+    });
   }
 
   function readListingData(article) {
@@ -398,154 +701,68 @@
       if (tel) phone = tel.getAttribute('href').replace(/^tel:/, '');
     }
     if (!website) {
-      var web = article.querySelector('.meta-row a[href^="http"]');
-      if (web) website = web.getAttribute('href');
-    }
-    if (!trade) {
-      var spans = article.querySelectorAll('.meta-row > span');
-      if (spans[0]) trade = spans[0].textContent.trim();
-    }
-    if (!town) {
-      var spans2 = article.querySelectorAll('.meta-row > span');
-      if (spans2[1]) town = spans2[1].textContent.trim();
-    }
-    if (!blurb) {
-      var b = article.querySelector('.blurb');
-      if (b) blurb = b.textContent.trim();
+      var ext = article.querySelector('a[href^="http"]');
+      if (ext) website = ext.getAttribute('href');
     }
     return { name: name, phone: phone, website: website, trade: trade, town: town, blurb: blurb };
   }
 
-  function openContact(article) {
-    var d = readListingData(article);
-    var modal = document.getElementById('contact-modal');
-    document.getElementById('contact-modal-title').textContent = d.name;
-    document.getElementById('contact-modal-trade').textContent = d.trade || 'Featured pro';
-    document.getElementById('contact-modal-town').textContent = d.town || '';
-    var phoneA = document.getElementById('contact-modal-phone');
-    var telHref = d.phone ? (d.phone.indexOf('tel:') === 0 ? d.phone : 'tel:' + d.phone.replace(/[^\d+]/g, '')) : '#';
-    var telLabel = '';
-    var existing = article.querySelector('a[href^="tel:"]');
-    telLabel = existing ? existing.textContent.trim() : d.phone;
-    phoneA.href = telHref;
-    phoneA.textContent = telLabel || 'Call now';
-    phoneA.style.display = d.phone ? '' : 'none';
-    var webWrap = document.getElementById('contact-modal-web-wrap');
-    var webA = document.getElementById('contact-modal-web');
-    if (d.website) {
-      webWrap.hidden = false;
-      webA.href = d.website;
-      try { webA.textContent = new URL(d.website).hostname.replace(/^www\./, ''); }
-      catch (e) { webA.textContent = d.website; }
-    } else {
-      webWrap.hidden = true;
-    }
-    document.getElementById('contact-modal-blurb').textContent = d.blurb || '';
-    openModal(modal);
+  function formatPhoneDisplay(raw) {
+    var digits = (raw || '').replace(/\D/g, '');
+    if (digits.length === 11 && digits[0] === '1') digits = digits.slice(1);
+    if (digits.length === 10) return '(' + digits.slice(0, 3) + ') ' + digits.slice(3, 6) + '-' + digits.slice(6);
+    return raw;
   }
 
-  function ensureListingActions(article) {
-    if (article.querySelector('.listing-actions')) return;
-    var d = readListingData(article);
-    if (!d.phone && !d.website) return;
-    var row = document.createElement('div');
-    row.className = 'listing-actions';
-    if (d.phone) {
-      var tel = d.phone.indexOf('tel:') === 0 ? d.phone : 'tel:' + d.phone.replace(/[^\d+]/g, '');
-      var call = document.createElement('a');
-      call.className = 'btn btn-gold';
-      call.href = tel;
-      call.textContent = 'Call now';
-      call.setAttribute('aria-label', 'Call ' + (d.name || 'this pro'));
-      row.appendChild(call);
-    }
-    if (d.website) {
-      var web = document.createElement('a');
-      web.className = 'btn btn-outline';
-      web.href = d.website;
-      web.rel = 'noopener';
-      web.target = '_blank';
-      web.textContent = 'Website';
-      web.setAttribute('aria-label', 'Open website for ' + (d.name || 'this pro'));
-      row.appendChild(web);
-    }
-    var source = article.querySelector('.source');
-    if (source) article.insertBefore(row, source);
-    else article.appendChild(row);
-  }
-
-  function bindListingContacts() {
-    document.querySelectorAll('article.listing.is-featured, article.listing.is-featured-plus').forEach(function (article) {
-      ensureListingActions(article);
-      article.classList.add('is-clickable');
-      article.setAttribute('tabindex', '0');
-      article.setAttribute('role', 'button');
-      article.setAttribute('aria-label', 'Contact ' + ((article.querySelector('h3') && article.querySelector('h3').textContent.trim()) || 'this pro'));
-      article.addEventListener('click', function (e) {
-        if (e.target.closest('a, button, .listing-actions')) return;
-        openContact(article);
-      });
-      article.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') {
-          if (e.target.closest('a, button')) return;
-          e.preventDefault();
-          openContact(article);
-        }
-      });
-      article.querySelectorAll('a').forEach(function (a) {
-        a.addEventListener('click', function (e) { e.stopPropagation(); });
-      });
-    });
-  }
-
-  function bindMobileNav() {
-    var header = document.querySelector('.site-header .header-inner');
-    var nav = document.querySelector('.site-header nav.nav, .site-header .nav');
-    if (!header || !nav) return;
-    if (!nav.id) nav.id = 'site-nav';
-    var btn = header.querySelector('.nav-toggle');
-    if (!btn) {
-      btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'nav-toggle';
-      btn.setAttribute('aria-expanded', 'false');
-      btn.setAttribute('aria-controls', nav.id);
-      btn.setAttribute('aria-label', 'Open menu');
-      btn.innerHTML = '<span class="nav-toggle-bar" aria-hidden="true"></span><span class="nav-toggle-bar" aria-hidden="true"></span><span class="nav-toggle-bar" aria-hidden="true"></span>';
-      header.insertBefore(btn, nav);
-    } else {
-      btn.setAttribute('aria-controls', nav.id);
-    }
-    if (btn.getAttribute('data-nav-bound') === '1') return;
-    btn.setAttribute('data-nav-bound', '1');
-    function setOpen(open) {
-      document.documentElement.classList.toggle('nav-open', open);
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    }
-    btn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      setOpen(!document.documentElement.classList.contains('nav-open'));
-    });
-    nav.addEventListener('click', function (e) {
-      if (e.target.closest('a, .btn-help')) setOpen(false);
-    });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') setOpen(false);
-    });
-    window.addEventListener('resize', function () {
-      if (window.matchMedia('(min-width: 861px)').matches) setOpen(false);
-    });
-  }
-
-  function bindModalChrome() {
+  function wireListingContact() {
     document.addEventListener('click', function (e) {
-      var closer = e.target.closest('[data-modal-close]');
-      if (closer) {
-        closeModal(closer.closest('.modal-overlay'));
-        return;
+      var btn = e.target.closest('[data-contact-open]');
+      if (!btn) return;
+      var article = btn.closest('article.listing');
+      if (!article) return;
+      e.preventDefault();
+      var d = readListingData(article);
+      var modal = document.getElementById('contact-modal');
+      if (!modal) return;
+      var t = document.getElementById('contact-modal-title');
+      var tr = document.getElementById('contact-modal-trade');
+      var tn = document.getElementById('contact-modal-town');
+      var ph = document.getElementById('contact-modal-phone');
+      var ww = document.getElementById('contact-modal-web-wrap');
+      var wl = document.getElementById('contact-modal-web');
+      var bl = document.getElementById('contact-modal-blurb');
+      if (t) t.textContent = d.name;
+      if (tr) tr.textContent = d.trade;
+      if (tn) tn.textContent = d.town;
+      if (ph) {
+        if (d.phone) {
+          ph.hidden = false;
+          ph.href = 'tel:' + d.phone;
+          ph.textContent = 'Call ' + formatPhoneDisplay(d.phone);
+        } else {
+          ph.hidden = true;
+        }
       }
-      if (e.target.classList && e.target.classList.contains('modal-overlay')) {
+      if (ww && wl) {
+        if (d.website) {
+          ww.hidden = false;
+          wl.href = d.website;
+          wl.textContent = d.website.replace(/^https?:\/\//, '').replace(/\/$/, '');
+        } else {
+          ww.hidden = true;
+        }
+      }
+      if (bl) bl.textContent = d.blurb;
+      openModal(modal);
+    });
+  }
+
+  function wireModalChrome() {
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-modal-close]')) {
+        var overlay = e.target.closest('.modal-overlay');
+        closeModal(overlay);
+      } else if (e.target.classList && e.target.classList.contains('modal-overlay')) {
         closeModal(e.target);
       }
     });
@@ -554,62 +771,49 @@
     });
   }
 
+  function wireNavToggle() {
+    var toggle = document.querySelector('.nav-toggle');
+    var nav = document.getElementById('site-nav');
+    if (!toggle || !nav) return;
+    function setOpen(open) {
+      nav.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    }
+    toggle.addEventListener('click', function () {
+      setOpen(!nav.classList.contains('is-open'));
+    });
+    nav.addEventListener('click', function (e) {
+      if (e.target.closest('a, button')) setOpen(false);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nav.classList.contains('is-open')) setOpen(false);
+    });
+  }
+
+  function wireGeolocate() {
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-geo-locate]');
+      if (!btn) return;
+      e.preventDefault();
+      runGeolocate(btn);
+    });
+  }
+
   function init() {
     ensureModals();
-    bindModalChrome();
-    bindHelp();
-    bindAsk();
-    bindGeo();
-    bindListingContacts();
-    bindMobileNav();
+    wireModalChrome();
+    wireNavToggle();
+    wireHelp();
+    wireAsk();
+    wireInlineContact();
+    wireListingContact();
+    wireGeolocate();
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
-})();
-
-/* Host routing: state subdomains + Oregon Coast hub */
-(function () {
-  'use strict';
-  var host = (location.hostname || '').toLowerCase();
-  var path = location.pathname || '/';
-  var STATE_SLUGS = {'alabama':1, 'alaska':1, 'arizona':1, 'arkansas':1, 'california':1, 'colorado':1, 'connecticut':1, 'delaware':1, 'florida':1, 'georgia':1, 'hawaii':1, 'idaho':1, 'illinois':1, 'indiana':1, 'iowa':1, 'kansas':1, 'kentucky':1, 'louisiana':1, 'maine':1, 'maryland':1, 'massachusetts':1, 'michigan':1, 'minnesota':1, 'mississippi':1, 'missouri':1, 'montana':1, 'nebraska':1, 'nevada':1, 'new-hampshire':1, 'new-jersey':1, 'new-mexico':1, 'new-york':1, 'north-carolina':1, 'north-dakota':1, 'ohio':1, 'oklahoma':1, 'oregon':1, 'pennsylvania':1, 'rhode-island':1, 'south-carolina':1, 'south-dakota':1, 'tennessee':1, 'texas':1, 'utah':1, 'vermont':1, 'virginia':1, 'washington':1, 'west-virginia':1, 'wisconsin':1, 'wyoming':1};
-
-  // Oregon Coast regional hub (unchanged behavior)
-  if (host.indexOf('oregoncoast.') === 0) {
-    var canon = document.querySelector('link[rel="canonical"]');
-    if (!canon) { canon = document.createElement('link'); canon.rel = 'canonical'; document.head.appendChild(canon); }
-    canon.href = 'https://oregoncoast.onecalltoday.com' + path;
-    if (document.title.indexOf('Oregon Coast') === -1) {
-      document.title = document.title.replace(/One Call Today/, 'One Call Today Oregon Coast hub');
-      if (document.title.indexOf('Oregon Coast') === -1) document.title += ' · Oregon Coast hub';
-    }
-    var bar = document.querySelector('.top-bar');
-    if (bar) bar.textContent = 'Oregon Coast hub · Part of the nationwide One Call Today directory';
-    var eb = document.querySelector('.hero .hero-eyebrow');
-    if (eb && !/Oregon Coast/.test(eb.textContent)) eb.textContent = 'Oregon Coast hub';
-    return;
-  }
-
-  // State subdomain: {slug}.onecalltoday.com → /states/{slug}/
-  var m = host.match(/^([a-z0-9-]+)\.onecalltoday\.com$/);
-  if (!m) return;
-  var slug = m[1];
-  if (slug === 'www' || slug === 'oregoncoast' || slug === 'cards') return;
-  if (!STATE_SLUGS[slug]) return;
-
-  var canon2 = document.querySelector('link[rel="canonical"]');
-  if (!canon2) { canon2 = document.createElement('link'); canon2.rel = 'canonical'; document.head.appendChild(canon2); }
-  // Prefer subdomain root as canonical for hub pages
-  if (path === '/' || path === '/index.html' || path === '/states/' + slug + '/' || path === '/states/' + slug + '/index.html') {
-    canon2.href = 'https://' + slug + '.onecalltoday.com/';
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
   } else {
-    canon2.href = 'https://' + slug + '.onecalltoday.com' + path;
-  }
-
-  // On static Kinsta same docroot: redirect apex path to state hub folder
-  if (path === '/' || path === '/index.html') {
-    location.replace('/states/' + slug + '/');
-    return;
+    init();
   }
 })();

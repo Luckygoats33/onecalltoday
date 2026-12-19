@@ -2285,3 +2285,45 @@ html.nav-open {
     overflow: auto;
   }
 }
+
+/* Form validation & Turnstile helpers */
+.hp-field {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.cf-turnstile-slot {
+  margin: 0.75rem 0 0.5rem;
+  min-height: 65px;
+}
+.form-error {
+  margin: 0.5rem 0 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm, 8px);
+  background: #fdecec;
+  border: 1px solid #f5b5b5;
+  color: #8f1d1d;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+.form-fallback-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.88rem;
+  color: var(--muted, #5a6b73);
+}
+.contact-form-card {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  background: var(--card, #fff);
+  border: 1px solid var(--line, #d4e0e4);
+  border-radius: var(--radius, 12px);
+  box-shadow: var(--shadow, none);
+  max-width: 36rem;
+}
+.listings-join-cta.is-below {
+  margin-top: 2.25rem;
+  margin-bottom: 0;
+}

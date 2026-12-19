@@ -21,7 +21,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
   <link rel="icon" href="images/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="images/favicon.png">
-  <link rel="stylesheet" href="css/styles-v5.css?v=20261027q">
+  <link rel="stylesheet" href="css/styles-v5.css?v=20261218a">
 </head>
 <body>
   <button type="button" class="top-bar" data-help-open>Nationwide directory · Find or join home pros in every US state</button>
@@ -146,11 +146,12 @@
         </div>
         </div>
         <div class="listings-empty-state" id="listings-empty" hidden>
-          <h2 class="section-title" style="font-size:1.25rem;margin:0 0 0.4rem">No listings for this state yet</h2>
-          <p class="section-lead" style="margin:0" id="listings-empty-copy">We add top-reviewed local pros from public Google profiles. Open the state hub or get Featured.</p>
-          <p style="margin:0.85rem 0 0">
-            <a class="btn btn-gold" id="listings-empty-hub" href="states/">Open state hub</a>
-            <a class="btn btn-outline" href="for-pros">Get Featured</a>
+          <h2 class="section-title" style="font-size:1.25rem;margin:0 0 0.4rem" id="listings-empty-title">No listed pros matched yet</h2>
+          <p class="section-lead" style="margin:0" id="listings-empty-copy">We&rsquo;re adding verified local pros every week. Tell us what you need and we&rsquo;ll help point you to a local pro.</p>
+          <p style="margin:0.95rem 0 0;display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center">
+            <button type="button" class="btn btn-gold" id="listings-empty-help" data-help-open>Ask One Call Today to find a pro</button>
+            <a class="btn btn-outline" id="listings-empty-reset" href="listings">View all listings</a>
+            <a class="btn btn-outline" id="listings-empty-hub" href="states/" hidden>Open state hub</a>
           </p>
         </div>
 
@@ -667,8 +668,8 @@
           <h4>Hubs</h4>
           <ul>
             <li><a href="https://onecalltoday.com/">Nationwide</a></li>
-            <li><a href="https://oregoncoast.onecalltoday.com/">Oregon Coast</a></li>
-            <li><a href="https://oregon.onecalltoday.com/">Oregon</a></li>
+            <li><a href="/states/oregon/">Oregon Coast</a></li>
+            <li><a href="/states/oregon/">Oregon</a></li>
             <li>Updated weekly</li>
           </ul>
         </div>
@@ -677,57 +678,57 @@
         <h4>Directory by state</h4>
         <p class="footer-directory-lead">Every state has its own hub. Regions with live coverage are linked below.</p>
         <ul class="footer-state-grid">
-            <li><a href="https://oregoncoast.onecalltoday.com/">Oregon Coast</a></li>
-            <li><a href="https://alabama.onecalltoday.com/">Alabama</a></li>
-            <li><a href="https://alaska.onecalltoday.com/">Alaska</a></li>
-            <li><a href="https://arizona.onecalltoday.com/">Arizona</a></li>
-            <li><a href="https://arkansas.onecalltoday.com/">Arkansas</a></li>
-            <li><a href="https://california.onecalltoday.com/">California</a></li>
-            <li><a href="https://colorado.onecalltoday.com/">Colorado</a></li>
-            <li><a href="https://connecticut.onecalltoday.com/">Connecticut</a></li>
-            <li><a href="https://delaware.onecalltoday.com/">Delaware</a></li>
-            <li><a href="https://florida.onecalltoday.com/">Florida</a></li>
-            <li><a href="https://georgia.onecalltoday.com/">Georgia</a></li>
-            <li><a href="https://hawaii.onecalltoday.com/">Hawaii</a></li>
-            <li><a href="https://idaho.onecalltoday.com/">Idaho</a></li>
-            <li><a href="https://illinois.onecalltoday.com/">Illinois</a></li>
-            <li><a href="https://indiana.onecalltoday.com/">Indiana</a></li>
-            <li><a href="https://iowa.onecalltoday.com/">Iowa</a></li>
-            <li><a href="https://kansas.onecalltoday.com/">Kansas</a></li>
-            <li><a href="https://kentucky.onecalltoday.com/">Kentucky</a></li>
-            <li><a href="https://louisiana.onecalltoday.com/">Louisiana</a></li>
-            <li><a href="https://maine.onecalltoday.com/">Maine</a></li>
-            <li><a href="https://maryland.onecalltoday.com/">Maryland</a></li>
-            <li><a href="https://massachusetts.onecalltoday.com/">Massachusetts</a></li>
-            <li><a href="https://michigan.onecalltoday.com/">Michigan</a></li>
-            <li><a href="https://minnesota.onecalltoday.com/">Minnesota</a></li>
-            <li><a href="https://mississippi.onecalltoday.com/">Mississippi</a></li>
-            <li><a href="https://missouri.onecalltoday.com/">Missouri</a></li>
-            <li><a href="https://montana.onecalltoday.com/">Montana</a></li>
-            <li><a href="https://nebraska.onecalltoday.com/">Nebraska</a></li>
-            <li><a href="https://nevada.onecalltoday.com/">Nevada</a></li>
-            <li><a href="https://new-hampshire.onecalltoday.com/">New Hampshire</a></li>
-            <li><a href="https://new-jersey.onecalltoday.com/">New Jersey</a></li>
-            <li><a href="https://new-mexico.onecalltoday.com/">New Mexico</a></li>
-            <li><a href="https://new-york.onecalltoday.com/">New York</a></li>
-            <li><a href="https://north-carolina.onecalltoday.com/">North Carolina</a></li>
-            <li><a href="https://north-dakota.onecalltoday.com/">North Dakota</a></li>
-            <li><a href="https://ohio.onecalltoday.com/">Ohio</a></li>
-            <li><a href="https://oklahoma.onecalltoday.com/">Oklahoma</a></li>
-            <li><a href="https://oregon.onecalltoday.com/">Oregon</a></li>
-            <li><a href="https://pennsylvania.onecalltoday.com/">Pennsylvania</a></li>
-            <li><a href="https://rhode-island.onecalltoday.com/">Rhode Island</a></li>
-            <li><a href="https://south-carolina.onecalltoday.com/">South Carolina</a></li>
-            <li><a href="https://south-dakota.onecalltoday.com/">South Dakota</a></li>
-            <li><a href="https://tennessee.onecalltoday.com/">Tennessee</a></li>
-            <li><a href="https://texas.onecalltoday.com/">Texas</a></li>
-            <li><a href="https://utah.onecalltoday.com/">Utah</a></li>
-            <li><a href="https://vermont.onecalltoday.com/">Vermont</a></li>
-            <li><a href="https://virginia.onecalltoday.com/">Virginia</a></li>
-            <li><a href="https://washington.onecalltoday.com/">Washington</a></li>
-            <li><a href="https://west-virginia.onecalltoday.com/">West Virginia</a></li>
-            <li><a href="https://wisconsin.onecalltoday.com/">Wisconsin</a></li>
-            <li><a href="https://wyoming.onecalltoday.com/">Wyoming</a></li>
+            <li><a href="/states/oregon/">Oregon Coast</a></li>
+            <li><a href="/states/alabama/">Alabama</a></li>
+            <li><a href="/states/alaska/">Alaska</a></li>
+            <li><a href="/states/arizona/">Arizona</a></li>
+            <li><a href="/states/arkansas/">Arkansas</a></li>
+            <li><a href="/states/california/">California</a></li>
+            <li><a href="/states/colorado/">Colorado</a></li>
+            <li><a href="/states/connecticut/">Connecticut</a></li>
+            <li><a href="/states/delaware/">Delaware</a></li>
+            <li><a href="/states/florida/">Florida</a></li>
+            <li><a href="/states/georgia/">Georgia</a></li>
+            <li><a href="/states/hawaii/">Hawaii</a></li>
+            <li><a href="/states/idaho/">Idaho</a></li>
+            <li><a href="/states/illinois/">Illinois</a></li>
+            <li><a href="/states/indiana/">Indiana</a></li>
+            <li><a href="/states/iowa/">Iowa</a></li>
+            <li><a href="/states/kansas/">Kansas</a></li>
+            <li><a href="/states/kentucky/">Kentucky</a></li>
+            <li><a href="/states/louisiana/">Louisiana</a></li>
+            <li><a href="/states/maine/">Maine</a></li>
+            <li><a href="/states/maryland/">Maryland</a></li>
+            <li><a href="/states/massachusetts/">Massachusetts</a></li>
+            <li><a href="/states/michigan/">Michigan</a></li>
+            <li><a href="/states/minnesota/">Minnesota</a></li>
+            <li><a href="/states/mississippi/">Mississippi</a></li>
+            <li><a href="/states/missouri/">Missouri</a></li>
+            <li><a href="/states/montana/">Montana</a></li>
+            <li><a href="/states/nebraska/">Nebraska</a></li>
+            <li><a href="/states/nevada/">Nevada</a></li>
+            <li><a href="/states/new-hampshire/">New Hampshire</a></li>
+            <li><a href="/states/new-jersey/">New Jersey</a></li>
+            <li><a href="/states/new-mexico/">New Mexico</a></li>
+            <li><a href="/states/new-york/">New York</a></li>
+            <li><a href="/states/north-carolina/">North Carolina</a></li>
+            <li><a href="/states/north-dakota/">North Dakota</a></li>
+            <li><a href="/states/ohio/">Ohio</a></li>
+            <li><a href="/states/oklahoma/">Oklahoma</a></li>
+            <li><a href="/states/oregon/">Oregon</a></li>
+            <li><a href="/states/pennsylvania/">Pennsylvania</a></li>
+            <li><a href="/states/rhode-island/">Rhode Island</a></li>
+            <li><a href="/states/south-carolina/">South Carolina</a></li>
+            <li><a href="/states/south-dakota/">South Dakota</a></li>
+            <li><a href="/states/tennessee/">Tennessee</a></li>
+            <li><a href="/states/texas/">Texas</a></li>
+            <li><a href="/states/utah/">Utah</a></li>
+            <li><a href="/states/vermont/">Vermont</a></li>
+            <li><a href="/states/virginia/">Virginia</a></li>
+            <li><a href="/states/washington/">Washington</a></li>
+            <li><a href="/states/west-virginia/">West Virginia</a></li>
+            <li><a href="/states/wisconsin/">Wisconsin</a></li>
+            <li><a href="/states/wyoming/">Wyoming</a></li>
         </ul>
       </div>
       <div class="footer-bottom">Listing data from public sources; verify local licenses before hiring. Contact <a href="mailto:will@supportwellnessglobal.com">will@supportwellnessglobal.com</a>.</div>
@@ -742,82 +743,100 @@
     var listings = document.querySelectorAll('article.listing[data-trade]');
     var kickers = document.querySelectorAll('.section-kicker');
     var emptyBox = document.getElementById('listings-empty');
+    var emptyTitle = document.getElementById('listings-empty-title');
     var emptyCopy = document.getElementById('listings-empty-copy');
+    var emptyHelp = document.getElementById('listings-empty-help');
     var emptyHub = document.getElementById('listings-empty-hub');
+    var pitchBox = document.querySelector('.listings-join-cta');
     var params = new URLSearchParams(location.search);
-    var trade = params.get('trade') || (location.hash || '').replace(/^#/, '') || 'all';
-    var town = params.get('town') || 'all';
-    var state = (params.get('state') || 'all').toLowerCase();
-    var map = { all:1, hvac:1, plumbing:1, roofing:1, gutters:1, electrical:1, painting:1, septic:1, landscaping:1, handyman:1, general:1 };
-    if (!map[trade]) trade = 'all';
 
-    var STATE_NAMES = {
-      "alabama": "Alabama",
-      "alaska": "Alaska",
-      "arizona": "Arizona",
-      "arkansas": "Arkansas",
-      "california": "California",
-      "colorado": "Colorado",
-      "connecticut": "Connecticut",
-      "delaware": "Delaware",
-      "florida": "Florida",
-      "georgia": "Georgia",
-      "hawaii": "Hawaii",
-      "idaho": "Idaho",
-      "illinois": "Illinois",
-      "indiana": "Indiana",
-      "iowa": "Iowa",
-      "kansas": "Kansas",
-      "kentucky": "Kentucky",
-      "louisiana": "Louisiana",
-      "maine": "Maine",
-      "maryland": "Maryland",
-      "massachusetts": "Massachusetts",
-      "michigan": "Michigan",
-      "minnesota": "Minnesota",
-      "mississippi": "Mississippi",
-      "missouri": "Missouri",
-      "montana": "Montana",
-      "nebraska": "Nebraska",
-      "nevada": "Nevada",
-      "new-hampshire": "New Hampshire",
-      "new-jersey": "New Jersey",
-      "new-mexico": "New Mexico",
-      "new-york": "New York",
-      "north-carolina": "North Carolina",
-      "north-dakota": "North Dakota",
-      "ohio": "Ohio",
-      "oklahoma": "Oklahoma",
-      "oregon": "Oregon",
-      "pennsylvania": "Pennsylvania",
-      "rhode-island": "Rhode Island",
-      "south-carolina": "South Carolina",
-      "south-dakota": "South Dakota",
-      "tennessee": "Tennessee",
-      "texas": "Texas",
-      "utah": "Utah",
-      "vermont": "Vermont",
-      "virginia": "Virginia",
-      "washington": "Washington",
-      "west-virginia": "West Virginia",
-      "wisconsin": "Wisconsin",
-      "wyoming": "Wyoming",
-      "oregoncoast": "Oregon Coast"
+    var rawTrade = (params.get('trade') || (location.hash || '').replace(/^#/, '') || 'all').trim().toLowerCase();
+    var rawTownInput = (params.get('town') || '').trim();
+    var rawState = (params.get('state') || 'all').trim().toLowerCase();
+
+    var TRADE_LABELS = {
+      all: 'All trades', hvac: 'HVAC', plumbing: 'Plumbing', roofing: 'Roofing',
+      gutters: 'Gutters', electrical: 'Electrical', painting: 'Painting',
+      septic: 'Septic', landscaping: 'Landscaping', handyman: 'Handyman', general: 'General / Construction'
+    };
+    var trade = TRADE_LABELS[rawTrade] ? rawTrade : 'all';
+
+    var ZIP_TO_TOWN = {
+      '97365': 'newport',
+      '97366': 'south-beach',
+      '97367': 'lincoln-city',
+      '97368': 'lincoln-city',
+      '97364': 'lincoln-city',
+      '97341': 'depoe-bay',
+      '97388': 'gleneden-beach',
+      '97391': 'toledo',
+      '97380': 'toledo',
+      '97394': 'waldport',
+      '97376': 'seal-rock',
+      '97498': 'yachats',
+      '97330': 'corvallis',
+      '97331': 'corvallis',
+      '97333': 'corvallis',
+      '97321': 'albany',
+      '97322': 'albany',
+      '97301': 'salem',
+      '97302': 'salem',
+      '97303': 'salem',
+      '97304': 'salem',
+      '97305': 'salem',
+      '97306': 'salem',
+      '97317': 'salem'
     };
 
-    function hubSlug(st) {
-      if (st === 'oregoncoast') return 'oregoncoast';
-      return st;
+    var STATE_NAMES = {
+      "alabama": "Alabama", "alaska": "Alaska", "arizona": "Arizona", "arkansas": "Arkansas",
+      "california": "California", "colorado": "Colorado", "connecticut": "Connecticut", "delaware": "Delaware",
+      "florida": "Florida", "georgia": "Georgia", "hawaii": "Hawaii", "idaho": "Idaho",
+      "illinois": "Illinois", "indiana": "Indiana", "iowa": "Iowa", "kansas": "Kansas",
+      "kentucky": "Kentucky", "louisiana": "Louisiana", "maine": "Maine", "maryland": "Maryland",
+      "massachusetts": "Massachusetts", "michigan": "Michigan", "minnesota": "Minnesota", "mississippi": "Mississippi",
+      "missouri": "Missouri", "montana": "Montana", "nebraska": "Nebraska", "nevada": "Nevada",
+      "new-hampshire": "New Hampshire", "new-jersey": "New Jersey", "new-mexico": "New Mexico", "new-york": "New York",
+      "north-carolina": "North Carolina", "north-dakota": "North Dakota", "ohio": "Ohio", "oklahoma": "Oklahoma",
+      "oregon": "Oregon", "pennsylvania": "Pennsylvania", "rhode-island": "Rhode Island", "south-carolina": "South Carolina",
+      "south-dakota": "South Dakota", "tennessee": "Tennessee", "texas": "Texas", "utah": "Utah",
+      "vermont": "Vermont", "virginia": "Virginia", "washington": "Washington", "west-virginia": "West Virginia",
+      "wisconsin": "Wisconsin", "wyoming": "Wyoming", "oregoncoast": "Oregon Coast"
+    };
+
+    function normalizeTown(input) {
+      if (!input) return 'all';
+      var s = String(input).trim().toLowerCase();
+      if (!s || s === 'all') return 'all';
+      var zipMatch = s.match(/\b(\d{5})\b/);
+      if (zipMatch && ZIP_TO_TOWN[zipMatch[1]]) return ZIP_TO_TOWN[zipMatch[1]];
+      s = s.replace(/,\s*[a-z]{2}(\s+\d{5})?$/i, '');
+      s = s.replace(/,\s*(oregon|california|texas|washington|idaho|nevada|alabama|alaska|arizona|arkansas|colorado|connecticut|delaware|florida|georgia|hawaii|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|new hampshire|new jersey|new mexico|new york|north carolina|north dakota|ohio|oklahoma|pennsylvania|rhode island|south carolina|south dakota|tennessee|utah|vermont|virginia|west virginia|wisconsin|wyoming)\s*$/i, '');
+      s = s.replace(/[^a-z0-9\s-]/g, ' ').trim().replace(/\s+/g, '-');
+      return s || 'all';
     }
 
-    function apply(tradeVal, townVal, stateVal) {
-      trade = tradeVal;
-      town = townVal || 'all';
-      state = (stateVal || 'all').toLowerCase();
+    var town = normalizeTown(rawTownInput);
+    var state = STATE_NAMES[rawState] ? rawState : 'all';
+
+    // When arriving from a search, move contractor pitch BELOW search results so homeowners see pros first
+    var arrivedFromSearch = !!(params.get('trade') || params.get('town') || params.get('state') || location.hash);
+    if (arrivedFromSearch && pitchBox && pitchBox.parentElement) {
+      pitchBox.classList.add('is-below');
+      pitchBox.parentElement.appendChild(pitchBox);
+    }
+
+    function apply(tradeVal, townVal, stateVal, displayTown) {
+      trade = TRADE_LABELS[tradeVal] ? tradeVal : 'all';
+      town = normalizeTown(townVal);
+      state = STATE_NAMES[(stateVal || 'all').toLowerCase()] ? stateVal.toLowerCase() : 'all';
+      var shownTown = displayTown !== undefined ? displayTown : (town === 'all' ? '' : town.replace(/-/g, ' '));
       var visible = 0;
+
       listings.forEach(function (el) {
         var tradeOk = trade === 'all' || el.getAttribute('data-trade') === trade;
-        var townOk = town === 'all' || el.getAttribute('data-town') === town;
+        var elTown = (el.getAttribute('data-town') || '').toLowerCase();
+        var townOk = town === 'all' || elTown === town;
         var st = (el.getAttribute('data-state') || '').toLowerCase();
         var stateOk = true;
         if (state === 'all') stateOk = true;
@@ -827,6 +846,7 @@
         el.hidden = !show;
         if (show) visible++;
       });
+
       kickers.forEach(function (k) {
         var next = k.nextElementSibling;
         var any = false;
@@ -839,6 +859,7 @@
         if (!any) k.setAttribute('hidden', 'hidden');
         else k.removeAttribute('hidden');
       });
+
       if (filters) {
         filters.querySelectorAll('[data-filter]').forEach(function (c) {
           var on = c.getAttribute('data-filter') === trade;
@@ -849,21 +870,36 @@
       if (stateSel && stateSel.value !== state) {
         try { stateSel.value = state; } catch (e) {}
       }
+
       if (emptyBox) {
-        var showEmpty = visible === 0 && state !== 'all';
+        var showEmpty = visible === 0;
         emptyBox.hidden = !showEmpty;
         if (showEmpty) {
-          var label = STATE_NAMES[state] || state;
-          var slug = hubSlug(state);
+          var tradeName = trade !== 'all' ? TRADE_LABELS[trade] : 'pros';
+          var whereLabel = shownTown || (state !== 'all' ? (STATE_NAMES[state] || state) : 'your area');
+          if (emptyTitle) {
+            emptyTitle.textContent = 'No listed ' + tradeName.toLowerCase() + ' matched in ' + whereLabel + ' yet';
+          }
           if (emptyCopy) {
-            emptyCopy.textContent = 'No cards match ' + label + ' yet. We add top-reviewed local pros from public Google profiles. Open the ' + label + ' hub or get Featured.';
+            emptyCopy.textContent = 'We add verified local pros every week. Tell us what you need and we will follow up to help connect you with a pro.';
+          }
+          if (emptyHelp) {
+            emptyHelp.setAttribute('data-help-trade', trade !== 'all' ? trade : '');
+            emptyHelp.setAttribute('data-help-town', shownTown || (state !== 'all' ? (STATE_NAMES[state] || state) : ''));
           }
           if (emptyHub) {
-            emptyHub.href = 'https://' + slug + '.onecalltoday.com/';
-            emptyHub.textContent = 'Open ' + label + ' hub';
+            if (state !== 'all') {
+              var slug = state === 'oregoncoast' ? 'oregon' : state;
+              emptyHub.hidden = false;
+              emptyHub.href = '/states/' + slug + '/';
+              emptyHub.textContent = 'Open ' + (STATE_NAMES[state] || state) + ' hub';
+            } else {
+              emptyHub.hidden = true;
+            }
           }
         }
       }
+
       var qs = [];
       if (trade !== 'all') qs.push('trade=' + encodeURIComponent(trade));
       if (town !== 'all') qs.push('town=' + encodeURIComponent(town));
@@ -878,17 +914,18 @@
       filters.addEventListener('click', function (e) {
         var btn = e.target.closest('[data-filter]');
         if (!btn) return;
-        apply(btn.getAttribute('data-filter'), town, state);
+        apply(btn.getAttribute('data-filter'), town, state, rawTownInput || (town !== 'all' ? town : ''));
       });
     }
     if (stateSel) {
       stateSel.addEventListener('change', function () {
-        apply(trade, town, stateSel.value);
+        rawTownInput = '';
+        apply(trade, 'all', stateSel.value, '');
       });
     }
-    apply(trade, town, state);
+    apply(trade, rawTownInput || 'all', state, rawTownInput);
   })();
-  </script>
+  <\/script>
   
   <div class="modal-overlay" id="contact-modal" hidden role="dialog" aria-modal="true" aria-labelledby="contact-modal-title">
     <div class="modal-dialog" role="document">
@@ -905,7 +942,7 @@
     </div>
   </div>
 
-  <script src="js/site.js?v=20261027q" defer></script>
+  <script src="js/site.js?v=20261218a" defer></script>
 </body>
 
 </html>
