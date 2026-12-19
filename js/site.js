@@ -228,6 +228,8 @@
     if (/\/oregon-coast\/[^/]+/.test(path)) return '../../';
     if (/\/states\/[^/]+\//.test(path) || /\/states\/[^/]+\.html$/.test(path)) return '../../';
     if (/\/states\//.test(path) || /\/towns\//.test(path)) return '../';
+    if (/^\/(pros|guides)\/[^/]+/.test(path)) return '../../';
+    if (/^\/guides\/?$/.test(path)) return '../';
     return '';
   }
 
@@ -940,6 +942,257 @@
     }
   }
 
+
+  // ——— Phase 3: Inline Quick-Quote strips + Listing Claim modal ———
+  var inlineLoadedAt = {};
+
+  function slugifyName(s) {
+    return String(s || '').toLowerCase().replace(/&amp;/g, 'and').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+
+  function lazyMountTurnstile(slotEl, key) {
+    if (!slotEl || slotEl.getAttribute('data-ts-mounted')) return;
+    slotEl.setAttribute('data-ts-mounted', '1');
+    mountTurnstile(slotEl, key);
+  }
+
+  function wireInlineQuotes() {
+    var forms = Array.prototype.slice.call(document.querySelectorAll('form[data-inline-quote]'));
+    if (!forms.length) return;
+    forms.forEach(function (form, idx) {
+      var key = 'inline-' + idx;
+      form.setAttribute('data-ts-key', key);
+      inlineLoadedAt[key] = Date.now();
+      var slot = form.querySelector('[data-turnstile-slot="inline-quote"]');
+      var start = function () { lazyMountTurnstile(slot, key); };
+      if ('IntersectionObserver' in window && slot) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (en.isIntersecting) { start(); io.disconnect(); }
+          });
+        }, { rootMargin: '300px 0px' });
+        io.observe(slot);
+      }
+      form.addEventListener('focusin', start);
+      form.addEventListener('pointerdown', start);
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        setFormError(form, '');
+        start();
+        var fd = new FormData(form);
+        var name = (fd.get('name') || '').toString().trim();
+        var phone = (fd.get('phone') || '').toString().trim();
+        var email = (fd.get('email') || '').toString().trim();
+        var message = (fd.get('message') || '').toString().trim();
+        var trade = (fd.get('trade') || form.getAttribute('data-trade') || '').toString().trim();
+        var town = (fd.get('town') || form.getAttribute('data-town') || '').toString().trim();
+        var business = (fd.get('business') || form.getAttribute('data-business') || '').toString().trim();
+        var website = (fd.get('website') || '').toString();
+
+        if (!name) { setFormError(form, 'Please enter your name.'); return; }
+        if (!phone && !email) { setFormError(form, 'Please enter a phone number or email address (email gets an instant confirmation).'); return; }
+        if (email && !EMAIL_RE.test(email)) { setFormError(form, 'Please enter a valid email address.'); return; }
+        if (phone && phone.indexOf('@') !== -1) {
+          if (!email && EMAIL_RE.test(phone)) { email = phone; phone = ''; }
+        }
+        if (phone && phone.replace(/\D/g, '').length < 7) { setFormError(form, 'Please enter a valid phone number.'); return; }
+
+        var submitBtn = form.querySelector('button[type="submit"]');
+        var origLabel = submitBtn ? submitBtn.textContent : 'Request Free Quote';
+        if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending...'; }
+
+        postLead({
+          form_type: 'inline-quote',
+          form_name: 'Inline Quick Quote',
+          trade: trade,
+          town: town,
+          business: business,
+          name: name,
+          phone: phone,
+          email: email,
+          message: message,
+          notes: message,
+          website: website,
+          _loaded_at: inlineLoadedAt[key] || Date.now(),
+          cf_turnstile_token: tsTokens[key] || '',
+          source: location.pathname,
+          page_url: location.href,
+          referrer: document.referrer || '',
+          attribution: getAttribution()
+        }).then(function () {
+          trackEvent('inline_quote_submit', { trade: trade, town: town, business: business });
+          var body = document.body;
+          var proSlug = form.getAttribute('data-pro-slug') || (body && body.getAttribute('data-pro-profile')) || '';
+          if (proSlug) {
+            var proName = business || (body && body.getAttribute('data-pro-name')) || proSlug;
+            sendProEvent('quote_click', { pro_slug: proSlug, pro_name: proName, trade: trade, town: town });
+            sendProEvent('inline_quote_submit', { pro_slug: proSlug, pro_name: proName, trade: trade, town: town });
+          }
+          var fields = form.querySelector('[data-iqs-fields]');
+          var ok = form.querySelector('[data-iqs-success]');
+          if (fields) fields.hidden = true;
+          if (ok) ok.hidden = false;
+          form.reset();
+        }).catch(function (err) {
+          setFormError(form, (err && err.message) || 'Could not send your request right now. Please try again.');
+          resetTurnstile(key);
+        }).finally(function () {
+          if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origLabel; }
+        });
+      });
+    });
+  }
+
+  var CLAIM_HTML =
+    '<div class="modal-overlay" id="claim-modal" hidden role="dialog" aria-modal="true" aria-labelledby="claim-modal-title">' +
+      '<div class="modal-dialog" role="document">' +
+        '<button type="button" class="modal-close" data-modal-close aria-label="Close">&times;</button>' +
+        '<div class="modal-body" data-claim-form-wrap>' +
+          '<h2 id="claim-modal-title">Claim &amp; upgrade this listing</h2>' +
+          '<p class="modal-lead">Own this business? Tell us what you&rsquo;d like and we&rsquo;ll follow up about your listing.</p>' +
+          '<p class="claim-summary" data-claim-summary></p>' +
+          '<form id="claim-form" class="help-form">' +
+            '<input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+            '<input type="hidden" name="business" id="claim-business" value="">' +
+            '<input type="hidden" name="ccb" id="claim-ccb" value="">' +
+            '<input type="hidden" name="town" id="claim-town" value="">' +
+            '<input type="hidden" name="trade" id="claim-trade" value="">' +
+            '<label>Business name<input type="text" name="business_display" id="claim-business-display" autocomplete="organization" required></label>' +
+            '<label>Owner name<input type="text" name="name" required autocomplete="name"></label>' +
+            '<label>Email<input type="email" name="email" autocomplete="email" placeholder="you@business.com"></label>' +
+            '<label>Phone <span class="opt">(optional if email provided)</span><input type="tel" name="phone" autocomplete="tel"></label>' +
+            '<label>What would you like?<select name="package" id="claim-interest" required>' +
+              '<option value="Featured Listing">Featured Listing</option>' +
+              '<option value="Featured+ Exclusive">Featured+ Exclusive</option>' +
+              '<option value="Website + Featured Bundle">Website + Featured Bundle</option>' +
+              '<option value="Update Listing Info">Update Listing Info</option>' +
+            '</select></label>' +
+            '<label>Details <span class="opt">(optional)</span><textarea name="message" rows="2" placeholder="Anything we should know or update?"></textarea></label>' +
+            '<div class="cf-turnstile-slot" data-turnstile-slot="claim"></div>' +
+            '<p class="form-error" data-form-error role="alert" hidden></p>' +
+            '<button type="submit" class="btn btn-solid">Send claim request</button>' +
+          '</form>' +
+        '</div>' +
+        '<div class="modal-body" data-claim-thanks hidden>' +
+          '<h2>Claim request received</h2>' +
+          '<p class="modal-lead">Thanks &mdash; we received your claim request and will follow up using the contact info you provided. If you entered an email, check your inbox for a confirmation.</p>' +
+          '<button type="button" class="btn btn-solid" data-modal-close>Close</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+  var claimLoadedAt = 0;
+
+  function ensureClaimModal() {
+    if (document.getElementById('claim-modal')) return;
+    if (!document.querySelector('[data-claim-open]')) return;
+    var wrap = document.createElement('div');
+    wrap.innerHTML = CLAIM_HTML;
+    document.body.appendChild(wrap.firstChild);
+  }
+
+  function setHidden(id, v) { var el = document.getElementById(id); if (el) el.value = v || ''; }
+
+  function wireClaim() {
+    ensureClaimModal();
+    var modal = document.getElementById('claim-modal');
+    if (!modal) return;
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-claim-open]');
+      if (!btn) return;
+      e.preventDefault();
+      var biz = btn.getAttribute('data-claim-business') || '';
+      var ccb = btn.getAttribute('data-claim-ccb') || '';
+      var town = btn.getAttribute('data-claim-town') || '';
+      var trade = btn.getAttribute('data-claim-trade') || '';
+      setHidden('claim-business', biz);
+      setHidden('claim-ccb', ccb);
+      setHidden('claim-town', town);
+      setHidden('claim-trade', trade);
+      var disp = document.getElementById('claim-business-display');
+      if (disp) disp.value = biz;
+      var sum = modal.querySelector('[data-claim-summary]');
+      if (sum) {
+        var bits = [biz];
+        if (ccb) bits.push('CCB #' + ccb);
+        if (town) bits.push(town);
+        sum.textContent = bits.filter(Boolean).join(' · ');
+      }
+      var fw = modal.querySelector('[data-claim-form-wrap]');
+      var th = modal.querySelector('[data-claim-thanks]');
+      if (fw) fw.hidden = false;
+      if (th) th.hidden = true;
+      var form = document.getElementById('claim-form');
+      if (form) setFormError(form, '');
+      claimLoadedAt = Date.now();
+      mountTurnstile(modal.querySelector('[data-turnstile-slot="claim"]'), 'claim');
+      trackEvent('listing_claim_open', { business: biz, town: town, trade: trade });
+      openModal(modal);
+      if (disp) try { disp.blur(); } catch (e2) {}
+    });
+
+    var form = document.getElementById('claim-form');
+    if (!form) return;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      setFormError(form, '');
+      var fd = new FormData(form);
+      var biz = (fd.get('business_display') || fd.get('business') || '').toString().trim();
+      var name = (fd.get('name') || '').toString().trim();
+      var email = (fd.get('email') || '').toString().trim();
+      var phone = (fd.get('phone') || '').toString().trim();
+      var interest = (fd.get('package') || '').toString().trim();
+      var message = (fd.get('message') || '').toString().trim();
+      var ccb = (document.getElementById('claim-ccb') || {}).value || '';
+      var town = (document.getElementById('claim-town') || {}).value || '';
+      var trade = (document.getElementById('claim-trade') || {}).value || '';
+      var website = (fd.get('website') || '').toString();
+      if (!biz) { setFormError(form, 'Please enter the business name.'); return; }
+      if (!name) { setFormError(form, 'Please enter the owner name.'); return; }
+      if (!email && !phone) { setFormError(form, 'Please enter an email address or phone number.'); return; }
+      if (email && !EMAIL_RE.test(email)) { setFormError(form, 'Please enter a valid email address.'); return; }
+      if (phone && phone.replace(/\D/g, '').length < 7) { setFormError(form, 'Please enter a valid phone number.'); return; }
+      if (!interest) { setFormError(form, 'Please choose what you would like.'); return; }
+      var submitBtn = form.querySelector('button[type="submit"]');
+      var origLabel = submitBtn ? submitBtn.textContent : 'Send claim request';
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending...'; }
+      postLead({
+        form_type: 'listing-claim',
+        form_name: 'Listing Claim',
+        business: biz,
+        ccb: ccb,
+        town: town,
+        trade: trade,
+        package: interest,
+        name: name,
+        email: email,
+        phone: phone,
+        message: message,
+        website: website,
+        _loaded_at: claimLoadedAt || Date.now(),
+        cf_turnstile_token: tsTokens.claim || '',
+        source: location.pathname,
+        page_url: location.href,
+        referrer: document.referrer || '',
+        attribution: getAttribution()
+      }).then(function () {
+        trackEvent('listing_claim_submit', { business: biz, interest: interest });
+        form.reset();
+        resetTurnstile('claim');
+        var fw = modal.querySelector('[data-claim-form-wrap]');
+        var th = modal.querySelector('[data-claim-thanks]');
+        if (fw) fw.hidden = true;
+        if (th) th.hidden = false;
+      }).catch(function (err) {
+        setFormError(form, (err && err.message) || 'Could not send your request right now. Please try again.');
+        resetTurnstile('claim');
+      }).finally(function () {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = origLabel; }
+      });
+    });
+  }
+
   function init() {
     ensureModals();
     ensureMobileStickyBar();
@@ -952,6 +1205,8 @@
     wireConversionEvents();
     trackProfileView();
     wireGeolocate();
+    wireInlineQuotes();
+    wireClaim();
   }
 
   if (document.readyState === 'loading') {
