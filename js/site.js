@@ -20,7 +20,8 @@
     { slug: 'albany', label: 'Albany', lat: 44.6365, lon: -123.1059 },
     { slug: 'salem', label: 'Salem', lat: 44.9429, lon: -123.0351 },
     { slug: 'gleneden-beach', label: 'Gleneden Beach', lat: 44.8801, lon: -124.0337 },
-    { slug: 'seal-rock', label: 'Seal Rock', lat: 44.4990, lon: -124.0832 }
+    { slug: 'seal-rock', label: 'Seal Rock', lat: 44.4990, lon: -124.0832 },
+    { slug: 'siletz', label: 'Siletz', lat: 44.7215, lon: -123.9198 }
   ];
 
   var PHASE1_DATALIST =
@@ -50,7 +51,12 @@
               '<option value="septic">Septic</option>' +
               '<option value="landscaping">Landscaping</option>' +
               '<option value="handyman">Handyman</option>' +
-              '<option value="general">General / Construction</option>' +
+              '<option value="asphalt">Asphalt &amp; Driveways</option>' +
+              '<option value="concrete">Concrete &amp; Hardscaping</option>' +
+              '<option value="excavation">Excavation &amp; Site Prep</option>' +
+              '<option value="fencing">Fencing</option>' +
+              '<option value="sheds">Sheds &amp; Outdoor Structures</option>' +
+              '<option value="general">General / Coastal Construction</option>' +
               '<option value="other">Other</option>' +
             '</select></label>' +
             '<label class="geo-field-label">Town or ZIP' +
@@ -88,6 +94,9 @@
           '<p class="modal-lead">Send your details and we&rsquo;ll follow up shortly.</p>' +
           '<form id="ask-form" class="help-form">' +
             '<input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+            '<input type="hidden" name="form_type" id="ask-form-type" value="pro-inquiry">' +
+            '<input type="hidden" name="package_price" id="ask-price" value="">' +
+            '<input type="hidden" name="package_billing" id="ask-billing" value="">' +
             '<input type="hidden" name="state" id="ask-state" value="">' +
             '<input type="hidden" name="listing" id="ask-listing" value="">' +
             '<label>Your name<input type="text" name="name" required autocomplete="name"></label>' +
@@ -95,14 +104,16 @@
             '<label>Email<input type="email" name="email" autocomplete="email" placeholder="you@business.com"></label>' +
             '<label>Phone <span class="opt">(optional if email provided)</span><input type="tel" name="phone" autocomplete="tel" placeholder="(555) 555-5555"></label>' +
             '<label>Package or inquiry<select name="package" id="ask-package" required>' +
-              '<option value="Featured ($29/mo)">Featured ($29/mo)</option>' +
-              '<option value="Featured+ ($49/mo)">Featured+ ($49/mo)</option>' +
+              '<option value="Starter Website (Intro)">Starter Website — Intro ($997 one-time)</option>' +
+              '<option value="Starter Website">Starter Website ($1,497 one-time)</option>' +
+              '<option value="Growth Website">Growth Website ($2,997 one-time)</option>' +
+              '<option value="Full SEO Website">Full SEO Website ($4,997 one-time)</option>' +
+              '<option value="Featured Directory Listing">Featured Listing ($29/mo)</option>' +
+              '<option value="Featured+ Directory Listing">Featured+ Listing ($49/mo)</option>' +
               '<option value="Free directory listing claim">Free directory listing claim</option>' +
-              '<option value="Starter website">Starter website ($997 / $1,497)</option>' +
-              '<option value="Growth website">Growth website ($2,997)</option>' +
-              '<option value="Full SEO website">Full SEO website ($4,997)</option>' +
               '<option value="General inquiry">General inquiry / Not sure yet</option>' +
             '</select></label>' +
+            '<label>Current website or domain <span class="opt">(optional)</span><input type="text" name="current_website" id="ask-current-website" autocomplete="url" placeholder="e.g. yourbusiness.com"></label>' +
             '<label>Details <span class="opt">(trade, towns, or questions)</span><textarea name="message" rows="3" placeholder="Tell us your trade, service area, or questions"></textarea></label>' +
             '<div class="cf-turnstile-slot" data-turnstile-slot="ask"></div>' +
             '<p class="form-error" data-form-error role="alert" hidden></p>' +
@@ -204,8 +215,17 @@
     return out;
   }
 
+  function trackEvent(name, params) {
+    try {
+      if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+    } catch (e) {}
+  }
+  window.octTrack = trackEvent;
+
   function depthPrefix() {
     var path = location.pathname || '';
+    if (/\/oregon-coast\/[^/]+\/[^/]+/.test(path)) return '../../../';
+    if (/\/oregon-coast\/[^/]+/.test(path)) return '../../';
     if (/\/states\/[^/]+\//.test(path) || /\/states\/[^/]+\.html$/.test(path)) return '../../';
     if (/\/states\//.test(path) || /\/towns\//.test(path)) return '../';
     return '';
@@ -502,6 +522,7 @@
           var thanks = modal.querySelector('[data-help-thanks]');
           form.reset();
           resetTurnstile('help');
+          trackEvent('help_me_submit', { trade: trade, town: town });
           if (formWrap) formWrap.hidden = true;
           if (thanks) thanks.hidden = false;
         }).catch(function (err) {
@@ -538,7 +559,10 @@
       var btn = e.target.closest('[data-ask-open]');
       if (!btn) return;
       e.preventDefault();
-      var pkg = btn.getAttribute('data-ask-package') || 'Featured ($29/mo)';
+      var pkg = btn.getAttribute('data-ask-package') || 'Featured Directory Listing';
+      var formType = btn.getAttribute('data-ask-form-type') || 'pro-inquiry';
+      var price = btn.getAttribute('data-ask-price') || '';
+      var billing = btn.getAttribute('data-ask-billing') || '';
       var st = btn.getAttribute('data-ask-state') || detectPageState();
       var listing = btn.getAttribute('data-ask-listing') || '';
       var modal = document.getElementById('ask-modal');
@@ -555,6 +579,12 @@
       if (stIn) stIn.value = st;
       var liIn = document.getElementById('ask-listing');
       if (liIn) liIn.value = listing;
+      var ftIn = document.getElementById('ask-form-type');
+      if (ftIn) ftIn.value = formType;
+      var prIn = document.getElementById('ask-price');
+      if (prIn) prIn.value = price;
+      var blIn = document.getElementById('ask-billing');
+      if (blIn) blIn.value = billing;
       var title = document.getElementById('ask-modal-title');
       if (title) {
         title.textContent = st && pkg.toLowerCase().indexOf('featured') === 0
@@ -579,6 +609,10 @@
         var pkg = (fd.get('package') || 'General inquiry').toString().trim();
         var state = (fd.get('state') || '').toString().trim();
         var listing = (fd.get('listing') || '').toString().trim();
+        var formType = (fd.get('form_type') || 'pro-inquiry').toString().trim() || 'pro-inquiry';
+        var pkgPrice = (fd.get('package_price') || '').toString().trim();
+        var pkgBilling = (fd.get('package_billing') || '').toString().trim();
+        var currentWebsite = (fd.get('current_website') || '').toString().trim();
         var message = (fd.get('message') || '').toString().trim();
         var website = (fd.get('website') || '').toString();
 
@@ -592,14 +626,17 @@
         if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending...'; }
 
         postLead({
-          form_type: 'pro-inquiry',
-          form_name: 'Pro Inquiry: ' + pkg,
+          form_type: formType,
+          form_name: (formType === 'website-package' ? 'Website Package: ' : 'Pro Inquiry: ') + pkg,
           name: name,
           business: business,
           email: email,
           phone: phone,
           package: pkg,
           plan: pkg,
+          package_price: pkgPrice,
+          package_billing: pkgBilling,
+          current_website: currentWebsite,
           state: state,
           listing: listing,
           message: message,
@@ -616,6 +653,7 @@
           var thanks = modal.querySelector('[data-ask-thanks]');
           form.reset();
           resetTurnstile('ask');
+          trackEvent('pro_inquiry_submit', { form_type: formType, package: pkg, billing_type: pkgBilling || 'unspecified' });
           if (formWrap) formWrap.hidden = true;
           if (thanks) thanks.hidden = false;
         }).catch(function (err) {
@@ -800,14 +838,72 @@
     });
   }
 
+
+  function ensureMobileStickyBar() {
+    var path = location.pathname || '/';
+    if (/\/admin\b|\/privacy|\/terms/.test(path)) return;
+    if (document.getElementById('oct-mobile-sticky')) return;
+    var prefix = depthPrefix();
+    var onListings = /\/listings(\.html)?$/.test(path);
+    var findHref = onListings ? '#filter-state' : (prefix + 'listings');
+    var bar = document.createElement('div');
+    bar.id = 'oct-mobile-sticky';
+    bar.className = 'mobile-sticky-bar';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Quick actions');
+    bar.innerHTML =
+      '<a class="msb-btn msb-find" href="' + findHref + '">Find a Pro</a>' +
+      '<button type="button" class="msb-btn msb-help" data-help-open>Help Me</button>';
+    document.body.appendChild(bar);
+    document.body.classList.add('has-mobile-sticky');
+  }
+
+  function wireConversionEvents() {
+    document.addEventListener('click', function (e) {
+      var quoteBtn = e.target.closest('[data-quote-open]');
+      if (quoteBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        var biz = quoteBtn.getAttribute('data-quote-business') || '';
+        var tr = quoteBtn.getAttribute('data-quote-trade') || '';
+        var tw = quoteBtn.getAttribute('data-quote-town') || '';
+        trackEvent('listing_quote_click', { business: biz, trade: tr, town: tw });
+        openHelpModal({ trade: tr, town: tw, business: biz });
+        return;
+      }
+      var telLink = e.target.closest('a[href^="tel:"]');
+      if (telLink) {
+        var art = telLink.closest('article.listing');
+        var bizName = art ? (art.getAttribute('data-name') || (art.querySelector('h3') ? art.querySelector('h3').textContent.trim() : '')) : (document.getElementById('contact-modal-title') ? document.getElementById('contact-modal-title').textContent.trim() : '');
+        var trName = art ? (art.getAttribute('data-trade') || '') : '';
+        var twName = art ? (art.getAttribute('data-town') || '') : '';
+        trackEvent('listing_call_click', { business: bizName, trade: trName, town: twName, phone: telLink.getAttribute('href') });
+      }
+    });
+
+    var heroForm = document.querySelector('form.hero-search');
+    if (heroForm) {
+      heroForm.addEventListener('submit', function () {
+        var trEl = heroForm.querySelector('[name="trade"]');
+        var twEl = heroForm.querySelector('[name="town"]');
+        trackEvent('hero_search', {
+          trade: trEl ? trEl.value : 'all',
+          town: twEl ? twEl.value.trim() : ''
+        });
+      });
+    }
+  }
+
   function init() {
     ensureModals();
+    ensureMobileStickyBar();
     wireModalChrome();
     wireNavToggle();
     wireHelp();
     wireAsk();
     wireInlineContact();
     wireListingContact();
+    wireConversionEvents();
     wireGeolocate();
   }
 
