@@ -1,0 +1,6 @@
+# Keep *.pages.dev copies out of search indexes. Custom domains stay indexable.
+https://:project.pages.dev/*
+	X-Robots-Tag: noindex
+
+https://:version.:project.pages.dev/*
+	X-Robots-Tag: noindex
